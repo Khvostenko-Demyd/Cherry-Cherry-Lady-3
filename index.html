@@ -1,0 +1,4774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cherry Cherry Lady — Mundo Abierto 3D (Física & Lógica Realista)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Pacifico&display=swap');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #0b0d17;
+    font-family: 'Montserrat', sans-serif;
+    color: #fff;
+  }
+
+  #canvas-container {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 30;
+    background: radial-gradient(circle at center, rgba(20, 28, 52, 0.94) 0%, rgba(8, 10, 20, 0.98) 100%);
+    backdrop-filter: blur(10px);
+    padding: 18px;
+    text-align: center;
+    overflow-y: auto;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .logo-title {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(2.1rem, 4.8vw, 3.8rem);
+    color: #ff2a7a;
+    text-shadow: 0 0 18px rgba(255, 42, 122, 0.75), 0 4px 12px rgba(0,0,0,0.85);
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 0.88rem;
+    color: #e2e8f0;
+    max-width: 840px;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .nick-box {
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .nick-box label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #bae6fd;
+  }
+
+  .nick-input {
+    width: 260px;
+    padding: 9px 15px;
+    border-radius: 14px;
+    border: 2px solid rgba(56, 189, 248, 0.5);
+    background: rgba(15, 23, 42, 0.9);
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .nick-input:focus {
+    border-color: #ff2a7a;
+  }
+
+  .select-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .char-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    border-radius: 18px;
+    padding: 12px 16px;
+    width: 185px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .char-card:hover {
+    transform: translateY(-3px);
+    border-color: #ff2a7a;
+    background: rgba(255, 42, 122, 0.14);
+  }
+
+  .char-card.selected {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.18);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+  }
+
+  .season-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    border-radius: 16px;
+    padding: 10px 12px;
+    width: 165px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .season-card:hover {
+    transform: translateY(-3px);
+    border-color: #facc15;
+  }
+
+  .season-card.selected {
+    border-color: #4ade80;
+    background: rgba(74, 222, 128, 0.16);
+    box-shadow: 0 0 18px rgba(74, 222, 128, 0.3);
+  }
+
+  .char-avatar { font-size: 2.1rem; margin-bottom: 3px; }
+  .char-name { font-weight: 800; font-size: 0.96rem; margin-bottom: 2px; }
+  .char-desc { font-size: 0.71rem; color: #cbd5e1; line-height: 1.3; }
+
+  .btn-main {
+    background: linear-gradient(135deg, #ff2a7a 0%, #f97316 100%);
+    color: #fff;
+    border: none;
+    padding: 12px 32px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    border-radius: 50px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    box-shadow: 0 6px 24px rgba(255, 42, 122, 0.45);
+    transition: transform 0.2s ease;
+  }
+
+  .btn-main:hover:not(:disabled) { transform: scale(1.04); }
+  .btn-main:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .controls-hint {
+    margin-top: 12px;
+    font-size: 0.73rem;
+    color: #94a3b8;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 980px;
+  }
+
+  .key-badge {
+    background: rgba(255, 255, 255, 0.12);
+    padding: 2px 6px;
+    border-radius: 6px;
+    color: #fff;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  /* HUD */
+  #hud {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    z-index: 10;
+    pointer-events: none;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hud-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: auto;
+  }
+
+  .hud-panel {
+    background: rgba(15, 20, 36, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(8px);
+    padding: 8px 12px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+    flex-wrap: wrap;
+  }
+
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 800;
+    font-size: 0.82rem;
+  }
+
+  .bar-wrap {
+    width: 90px;
+    height: 9px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .love-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff2a7a, #38bdf8);
+    transition: width 0.25s ease;
+  }
+
+  .oxygen-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #0284c7, #38bdf8);
+    transition: width 0.12s linear;
+  }
+
+  .stamina-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #16a34a, #4ade80);
+    transition: width 0.12s linear;
+  }
+
+  .sub-badges {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .badge-pill {
+    background: rgba(15, 20, 36, 0.86);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #bae6fd;
+    padding: 5px 11px;
+    border-radius: 11px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
+  }
+
+  .hud-actions {
+    display: flex;
+    gap: 6px;
+    pointer-events: auto;
+    flex-wrap: wrap;
+  }
+
+  .hud-btn {
+    background: rgba(15, 20, 36, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #fff;
+    padding: 7px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.75rem;
+    backdrop-filter: blur(6px);
+    transition: all 0.2s;
+  }
+
+  .hud-btn:hover { border-color: #ff2a7a; transform: translateY(-1px); }
+  .hud-btn.phone-btn {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: #93c5fd;
+  }
+  .hud-btn.rescue-btn {
+    background: linear-gradient(135deg, #059669, #10b981);
+    border-color: #a7f3d0;
+  }
+
+  #compass-pill {
+    position: fixed;
+    top: 86px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 20, 36, 0.84);
+    border: 1px solid rgba(255, 42, 122, 0.45);
+    padding: 5px 14px;
+    border-radius: 99px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    z-index: 10;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  #speedometer-pill {
+    position: fixed;
+    right: 22px;
+    bottom: 84px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 2px solid #38bdf8;
+    padding: 8px 16px;
+    border-radius: 16px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #7dd3fc;
+    z-index: 12;
+  }
+
+  #exit-portal-btn {
+    position: fixed;
+    right: 22px;
+    bottom: 24px;
+    background: linear-gradient(135deg, #ec4899, #8b5cf6);
+    color: #fff;
+    border: 2px solid #fbcfe8;
+    padding: 13px 22px;
+    border-radius: 99px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    z-index: 15;
+    box-shadow: 0 8px 28px rgba(236, 72, 153, 0.55);
+    transition: transform 0.2s;
+  }
+
+  #exit-portal-btn:hover { transform: scale(1.05); }
+
+  .action-prompt {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 22px;
+    border-radius: 50px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    z-index: 12;
+    cursor: pointer;
+    border: 2px solid #fff;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+    white-space: nowrap;
+  }
+
+  #interact-prompt {
+    bottom: 98px;
+    background: linear-gradient(135deg, #ff2a7a, #db2777);
+  }
+
+  #object-prompt {
+    bottom: 48px;
+    background: linear-gradient(135deg, #059669, #0d9488);
+  }
+
+  #underwater-tint {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle, rgba(2, 132, 199, 0.18) 0%, rgba(12, 74, 110, 0.46) 100%);
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  /* Panel de actividades en la banqueta */
+  #bench-activity-panel {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(820px, 96vw);
+    max-height: 76vh;
+    overflow-y: auto;
+    background: rgba(15, 23, 42, 0.95);
+    border: 2px solid #38bdf8;
+    border-radius: 22px;
+    padding: 16px 18px;
+    z-index: 26;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+  }
+
+  .bench-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+
+  .bench-header h3 {
+    font-size: 0.95rem;
+    color: #7dd3fc;
+  }
+
+  .bench-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px;
+  }
+
+  .bench-app-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    padding: 9px 8px;
+    border-radius: 13px;
+    font-weight: 700;
+    font-size: 0.76rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .bench-app-btn:hover, .bench-app-btn.active-app {
+    background: rgba(56, 189, 248, 0.28);
+    border-color: #38bdf8;
+    transform: translateY(-2px);
+  }
+
+  .bench-workspace {
+    margin-top: 10px;
+    background: rgba(2, 6, 23, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 12px;
+  }
+
+  .code-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 640px) {
+    .code-split { grid-template-columns: 1fr; }
+  }
+
+  #bench-code-editor {
+    width: 100%;
+    height: 155px;
+    background: #0b1120;
+    color: #38bdf8;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 0.82rem;
+    resize: none;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  #bench-code-preview {
+    width: 100%;
+    height: 155px;
+    background: #ffffff;
+    border: 1px solid #334155;
+    border-radius: 10px;
+  }
+
+  .tag-hints-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    align-items: center;
+  }
+
+  .tag-chip {
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid #38bdf8;
+    color: #bae6fd;
+    padding: 3px 9px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-family: monospace;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .tag-chip:hover { background: rgba(56, 189, 248, 0.34); }
+
+  .tutor-rect-option {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1.5px solid rgba(148, 163, 184, 0.45);
+    border-radius: 14px;
+    padding: 11px 14px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tutor-rect-option:hover {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.2);
+  }
+
+  .chord-pad {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .chord-btn {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    border: none;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .chord-btn:hover { transform: scale(1.05); }
+
+  .book-reader-box {
+    background: #fefce8;
+    color: #1e293b;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    margin-bottom: 8px;
+  }
+
+  #roamox-canvas {
+    width: 100%;
+    height: 190px;
+    background: #0f172a;
+    border-radius: 12px;
+    border: 2px solid #22c55e;
+    display: block;
+  }
+
+  /* Teléfono Móvil Interactivo */
+  #phone-overlay {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    width: 315px;
+    height: 545px;
+    background: #0f172a;
+    border: 4px solid #334155;
+    border-radius: 36px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 0 2px #1e293b;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .phone-notch {
+    width: 110px;
+    height: 18px;
+    background: #020617;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+    margin: 0 auto;
+  }
+
+  .phone-header {
+    padding: 8px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    color: #94a3b8;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .phone-screen {
+    flex: 1;
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .phone-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: rgba(255,255,255,0.05);
+    padding: 4px;
+    border-radius: 12px;
+  }
+
+  .phone-tab {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    padding: 6px 4px;
+    border-radius: 9px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .phone-tab.active {
+    background: #2563eb;
+    color: #fff;
+  }
+
+  .phone-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-size: 0.76rem;
+    text-align: left;
+  }
+
+  .phone-card h4 {
+    color: #7dd3fc;
+    margin-bottom: 4px;
+    font-size: 0.8rem;
+  }
+
+  .phone-action-btn {
+    width: 100%;
+    margin-top: 5px;
+    background: linear-gradient(135deg, #ff2a7a, #f97316);
+    border: none;
+    color: #fff;
+    padding: 6px 9px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 0.73rem;
+    cursor: pointer;
+  }
+
+  .phone-close-bar {
+    padding: 10px;
+    text-align: center;
+    background: #020617;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 8, 18, 0.74);
+    backdrop-filter: blur(6px);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .dialog-box {
+    background: linear-gradient(165deg, #1b2238 0%, #101524 100%);
+    border: 2px solid #ff2a7a;
+    border-radius: 22px;
+    max-width: 560px;
+    width: 100%;
+    padding: 24px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.65);
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .npc-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .npc-portrait {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid #38bdf8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.85rem;
+  }
+
+  .npc-title h3 { font-size: 1.15rem; color: #7dd3fc; margin-bottom: 2px; }
+  .npc-title span { font-size: 0.78rem; color: #cbd5e1; }
+
+  .npc-speech {
+    background: rgba(255, 255, 255, 0.06);
+    padding: 13px 15px;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 15px;
+    border-left: 4px solid #ff2a7a;
+  }
+
+  .dialog-options { display: flex; flex-direction: column; gap: 8px; }
+
+  .option-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    padding: 11px 14px;
+    border-radius: 12px;
+    text-align: left;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    background: rgba(255, 42, 122, 0.25);
+    border-color: #ff2a7a;
+  }
+
+  .option-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .option-tag {
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.2);
+    color: #7dd3fc;
+    white-space: nowrap;
+  }
+
+  #toast {
+    position: fixed;
+    top: 122px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 20, 36, 0.94);
+    border: 1px solid #38bdf8;
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 0.84rem;
+    z-index: 35;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+<div id="canvas-container"></div>
+<div id="underwater-tint" class="hidden"></div>
+
+<!-- Pantalla Inicial -->
+<div id="start-screen" class="screen">
+  <div class="logo-title">Cherry Cherry Lady</div>
+  <p class="subtitle">
+    Mundo abierto 3D con <strong>física y lógica estricta</strong>: <strong>barandillas reales en la 2ª planta del Grand Hotel</strong>, <strong>muebles y camas 100% sólidos</strong>, <strong>inercia y frenada realista en coches</strong>, <strong>gravedad, salto, resistencia y oxígeno bajo el agua</strong> en los embalses con ciudades sumergidas, y escalada libre a todas las montañas.
+  </p>
+
+  <div class="nick-box">
+    <label for="player-nick-input">Tu apodo en la ciudad:</label>
+    <input type="text" id="player-nick-input" class="nick-input" maxlength="16" placeholder="Ej. Carlos" value="Jugador1">
+  </div>
+
+  <div class="select-row">
+    <div class="char-card selected" id="select-man" onclick="selectGender('man')">
+      <div class="char-avatar">🧑🏻</div>
+      <div class="char-name">Hombre</div>
+      <div class="char-desc">Física completa, conducción realista y buceo profundo</div>
+    </div>
+    <div class="char-card" id="select-woman" onclick="selectGender('woman')">
+      <div class="char-avatar">👩🏻</div>
+      <div class="char-name">Mujer</div>
+      <div class="char-desc">Física completa, conducción realista y buceo profundo</div>
+    </div>
+  </div>
+
+  <div class="select-row" id="season-select-row">
+    <div class="season-card selected" id="season-summer" onclick="selectSeason('summer')">
+      <div class="char-avatar">☀️</div>
+      <div class="char-name">Verano</div>
+      <div class="char-desc">Acuaparques abiertos y sequía en embalses</div>
+    </div>
+    <div class="season-card" id="season-autumn" onclick="selectSeason('autumn')">
+      <div class="char-avatar">🎃</div>
+      <div class="char-name">Otoño</div>
+      <div class="char-desc">Exhibiciones de Halloween y laberinto</div>
+    </div>
+    <div class="season-card" id="season-winter" onclick="selectSeason('winter')">
+      <div class="char-avatar">❄️</div>
+      <div class="char-name">Invierno</div>
+      <div class="char-desc">Centro Navideño, carámbanos y agujero hielo</div>
+    </div>
+    <div class="season-card" id="season-spring" onclick="selectSeason('spring')">
+      <div class="char-avatar">🌸</div>
+      <div class="char-name">Primavera</div>
+      <div class="char-desc">Deshielo progresivo en los ríos</div>
+    </div>
+  </div>
+
+  <button class="btn-main" onclick="startGame()">Entrar al mundo</button>
+
+  <div class="controls-hint">
+    <span><span class="key-badge">W A S D</span> Caminar / Conducir / Nadar</span>
+    <span><span class="key-badge">Shift</span> Correr (consume resistencia)</span>
+    <span><span class="key-badge">J / Espacio</span> Saltar / Hablar</span>
+    <span><span class="key-badge">Q / E</span> Bucear hondo / Subir</span>
+    <span><span class="key-badge">C</span> Interactuar / Coche / Agujero hielo</span>
+    <span><span class="key-badge">V</span> Portal Bosque</span>
+    <span><span class="key-badge">R</span> Liberarse</span>
+    <span><span class="key-badge">P</span> Teléfono 📱</span>
+  </div>
+</div>
+
+<!-- Pantalla Final -->
+<div id="end-screen" class="screen hidden">
+  <div class="logo-title" id="end-title">¡Cherry Cherry Lady! 💘</div>
+  <p class="subtitle" id="end-desc">Has recorrido las montañas, las ciudades sumergidas en los embalses, el mar y el Bosque del Amor.</p>
+  <div class="hud-panel" style="margin-bottom: 22px;">
+    <div class="stat-item">🍒 Cerezas: <span id="final-cherries">0</span></div>
+    <div class="stat-item">💬 Encuentros: <span id="final-dates">0</span></div>
+    <div class="stat-item">💶 Saldo: <span id="final-money">0€</span></div>
+  </div>
+  <button class="btn-main" onclick="location.reload()">Nueva aventura</button>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-group">
+    <div class="hud-panel">
+      <div class="stat-item">❤️ <span id="hud-hearts">5</span></div>
+      <div class="stat-item">💶 <span id="hud-money">75€</span></div>
+      <div class="stat-item">🍒 <span id="hud-cherries">1</span></div>
+      <div class="stat-item">🌹 <span id="hud-roses">0</span></div>
+      <div class="stat-item">🎟️ <span id="hud-tickets">0</span></div>
+      <div class="stat-item">📚 <span id="hud-books">0</span></div>
+      <div class="stat-item">
+        <span>⚡</span>
+        <div class="bar-wrap"><div class="stamina-bar-fill" id="stamina-bar"></div></div>
+      </div>
+      <div class="stat-item" id="oxygen-stat-box">
+        <span>🫧</span>
+        <div class="bar-wrap"><div class="oxygen-bar-fill" id="oxygen-bar"></div></div>
+      </div>
+      <div class="stat-item">
+        <span>💘</span>
+        <div class="bar-wrap"><div class="love-bar-fill" id="love-bar"></div></div>
+        <span id="hud-love-pct">0/300</span>
+      </div>
+    </div>
+    <div class="sub-badges">
+      <div class="badge-pill" id="hud-nick">👤 Jugador1 [Jugador]</div>
+      <div class="badge-pill" id="hud-season">☀️ Verano</div>
+      <div class="badge-pill" id="hud-district">📍 Gran Avenida • Planta 1</div>
+      <div class="badge-pill" id="hud-time">☀️ 11:30 • Día</div>
+    </div>
+  </div>
+
+  <div class="hud-actions">
+    <button class="hud-btn phone-btn" onclick="togglePhone()">📱 Teléfono [P]</button>
+    <button class="hud-btn rescue-btn" onclick="unstuckPlayer()">🧭 Liberarse [R]</button>
+    <button class="hud-btn" onclick="advanceTimeOfDay()">🌓 Hora [T]</button>
+    <button class="hud-btn" id="music-btn" onclick="toggleMusic()">🎵 Música: ON</button>
+  </div>
+</div>
+
+<div id="compass-pill" class="hidden">
+  <span id="compass-arrow" style="color:#ff2a7a;">➤</span>
+  <span id="compass-text">Explorando el mundo...</span>
+</div>
+
+<div id="speedometer-pill" class="hidden">🚗 0 km/h • Marcha D</div>
+
+<button id="exit-portal-btn" class="hidden" onclick="openExitPortalInForest()">🌀 Abrir portal de salida [V]</button>
+
+<div id="toast"></div>
+<div id="interact-prompt" class="action-prompt hidden" onclick="triggerInteraction()">💬 Hablar con <span id="prompt-name">...</span> [Espacio]</div>
+<div id="object-prompt" class="action-prompt hidden" onclick="triggerObjectAction()">✨ Interactuar [C]</div>
+
+<!-- Panel de Actividades en la Banqueta -->
+<div id="bench-activity-panel" class="hidden">
+  <div class="bench-header">
+    <h3>🪑 Sentado en la banqueta — Elige actividad:</h3>
+    <button class="hud-btn" onclick="standUp()">🚶 Levantarse [C]</button>
+  </div>
+  <div class="bench-menu-grid">
+    <button class="bench-app-btn" id="btn-app-sleep" onclick="openBenchApp('sleep')">😴 Dormir (30s)</button>
+    <button class="bench-app-btn" id="btn-app-code" onclick="openBenchApp('code')">💻 Programar</button>
+    <button class="bench-app-btn" id="btn-app-tutor" onclick="openBenchApp('tutor')">🎓 Tutor EN/ES</button>
+    <button class="bench-app-btn" id="btn-app-roamox" onclick="openBenchApp('roamox')">🎮 RoAmox</button>
+    <button class="bench-app-btn" id="btn-app-guitar" onclick="openBenchApp('guitar')">🎸 Guitarra</button>
+    <button class="bench-app-btn" id="btn-app-read" onclick="openBenchApp('read')">📖 Leer Libro</button>
+    <button class="bench-app-btn" id="btn-app-meditate" onclick="openBenchApp('meditate')">🧘 Meditar (10s)</button>
+  </div>
+  <div id="bench-workspace" class="bench-workspace hidden"></div>
+</div>
+
+<!-- Teléfono Móvil -->
+<div id="phone-overlay" class="hidden">
+  <div class="phone-notch"></div>
+  <div class="phone-header">
+    <span>5G • CherryNet</span>
+    <span id="phone-clock">11:30</span>
+    <span>🔋 96%</span>
+  </div>
+  <div class="phone-screen">
+    <div class="phone-tabs">
+      <button class="phone-tab active" id="tab-bag" onclick="switchPhoneTab('bag')">🎒 Mochila</button>
+      <button class="phone-tab" id="tab-chat" onclick="switchPhoneTab('chat')">💬 Mensajes</button>
+      <button class="phone-tab" id="tab-gps" onclick="switchPhoneTab('gps')">🗺️ Mapa</button>
+    </div>
+    <div id="phone-content"></div>
+  </div>
+  <div class="phone-close-bar" onclick="togglePhone()">Cerrar Teléfono [P]</div>
+</div>
+
+<!-- Diálogo -->
+<div id="dialog-overlay" class="modal-overlay hidden">
+  <div class="dialog-box">
+    <div class="npc-header">
+      <div class="npc-portrait" id="dlg-avatar">👩🏻</div>
+      <div class="npc-title">
+        <h3 id="dlg-name">Sofía</h3>
+        <span id="dlg-role">[Robot] • Café La Esquina</span>
+      </div>
+    </div>
+    <div class="npc-speech" id="dlg-speech">"¡Hola!"</div>
+    <div class="dialog-options" id="dlg-options"></div>
+  </div>
+</div>
+
+<!-- Modal de Tienda / Recepción / Taquilla / Casa -->
+<div id="shop-overlay" class="modal-overlay hidden">
+  <div class="dialog-box">
+    <div class="npc-header">
+      <div class="npc-portrait" id="shop-icon">🏪</div>
+      <div class="npc-title">
+        <h3 id="shop-title">Mostrador</h3>
+        <span id="shop-sub">Atención al cliente</span>
+      </div>
+    </div>
+    <div class="npc-speech" id="shop-desc">¡Bienvenido!</div>
+    <div class="dialog-options" id="shop-items"></div>
+    <button class="btn-main" style="width:100%; margin-top:14px; padding:10px;" onclick="closeShopModal()">Cerrar</button>
+  </div>
+</div>
+
+<script>
+// ================= AUDIO SINTETIZADOR =================
+let audioCtx = null;
+let musicPlaying = false;
+let musicInterval = null;
+let noteStep = 0;
+
+const bassNotes = [110, 110, 130.81, 130.81, 146.83, 146.83, 164.81, 130.81];
+const leadNotes = [440, 0, 523.25, 587.33, 659.25, 587.33, 523.25, 440, 392, 0, 440, 523.25, 493.88, 0, 392, 329.63];
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playTone(freq, type, duration, vol = 0.04) {
+  if (!audioCtx || !musicPlaying || freq <= 0) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+function playGuitarChord(chordName) {
+  initAudio();
+  const chords = {
+    C: [261.63, 329.63, 392.00],
+    Am: [220.00, 261.63, 329.63],
+    F: [174.61, 220.00, 349.23],
+    G: [196.00, 246.94, 392.00],
+    Em: [164.81, 246.94, 329.63]
+  };
+  const freqs = chords[chordName] || [261.63, 329.63, 392.00];
+  freqs.forEach((f, idx) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    const startT = audioCtx.currentTime + idx * 0.045;
+    osc.frequency.setValueAtTime(f, startT);
+    gain.gain.setValueAtTime(0.06, startT);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startT + 0.55);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(startT);
+    osc.stop(startT + 0.56);
+  });
+
+  if (playerObj) {
+    playerObj.rightArm.rotation.x = -0.9;
+    playerObj.leftArm.rotation.x = -0.7;
+    setTimeout(() => {
+      if (playerObj && isSitting) {
+        playerObj.rightArm.rotation.x = -0.35;
+        playerObj.leftArm.rotation.x = -0.35;
+      }
+    }, 260);
+  }
+
+  guitarStrums++;
+  stats.love = Math.min(MAX_LOVE, stats.love + 3);
+  if (guitarStrums % 4 === 0) {
+    stats.money += 4;
+    showToast(`🎸 Acorde ${chordName} tocado (+4€ propinas y +3 💘)`);
+  } else {
+    showToast(`🎸 Acorde ${chordName} (+3 💘)`);
+  }
+  updateHUD();
+}
+
+function playSfx(type) {
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  if (type === 'pickup' || type === 'buy') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(type === 'buy' ? 480 : 540, now);
+    osc.frequency.exponentialRampToValueAtTime(940, now + 0.15);
+    gain.gain.setValueAtTime(0.1, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    osc.start(now);
+    osc.stop(now + 0.15);
+  } else if (type === 'crash') {
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(55, now + 0.18);
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.start(now);
+    osc.stop(now + 0.18);
+  } else if (type === 'love' || type === 'portal') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(440, now);
+    osc.frequency.setValueAtTime(554, now + 0.1);
+    osc.frequency.setValueAtTime(659, now + 0.2);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    osc.start(now);
+    osc.stop(now + 0.35);
+  }
+}
+
+function startMusic() {
+  initAudio();
+  musicPlaying = true;
+  document.getElementById('music-btn').textContent = '🎵 Música: ON';
+  if (musicInterval) clearInterval(musicInterval);
+  musicInterval = setInterval(() => {
+    if (!musicPlaying) return;
+    playTone(bassNotes[noteStep % bassNotes.length], 'triangle', 0.22, 0.03);
+    playTone(leadNotes[noteStep % leadNotes.length], 'sine', 0.25, 0.04);
+    noteStep++;
+  }, 260);
+}
+
+function toggleMusic() {
+  musicPlaying = !musicPlaying;
+  document.getElementById('music-btn').textContent = musicPlaying ? '🎵 Música: ON' : '🔇 Música: OFF';
+  if (musicPlaying && !musicInterval) startMusic();
+}
+
+// ================= ESTACIONES Y FÍSICA =================
+const SEASON_META = {
+  summer: { label: '☀️ Verano (Sequía en Embalses)', groundHex: 0x3f6212, skyHex: 0x7dd3fc, fogHex: 0xbae6fd },
+  autumn: { label: '🎃 Otoño (Halloween)', groundHex: 0x9a3412, skyHex: 0xfdba74, fogHex: 0xfed7aa },
+  winter: { label: '❄️ Invierno (Hielo y Prolub)', groundHex: 0xe2e8f0, skyHex: 0x93c5fd, fogHex: 0xdbeafe },
+  spring: { label: '🌸 Primavera (Deshielo)', groundHex: 0x4d7c0f, skyHex: 0x86efac, fogHex: 0xdcfce7 }
+};
+
+let selectedSeason = 'summer';
+let springIceMeltProgress = 0.0;
+let riverIceMeshes = [];
+let icicleInteractives = [];
+
+let reservoirs = [];
+let isSwimming = false;
+let diveOffset = 0;
+let underWinterIce = false;
+
+// Variables de física del jugador (gravedad, salto, resistencia y oxígeno)
+let playerVy = 0;
+let isGrounded = true;
+let stamina = 100;
+let oxygen = 100;
+let lastOxygenDamageTimer = 0;
+
+function selectSeason(s) {
+  selectedSeason = s;
+  ['summer', 'autumn', 'winter', 'spring'].forEach(key => {
+    document.getElementById(`season-${key}`).classList.toggle('selected', key === s);
+  });
+}
+
+function getRoleLabel(isBot, customTag = null) {
+  if (customTag) return customTag;
+  return isBot ? 'Robot' : 'Jugador';
+}
+
+function sanitizeRealPlayerNick(raw) {
+  const cleaned = String(raw || '').replace(/\brobot\b/gi, '').trim();
+  return cleaned || 'Jugador1';
+}
+
+function createNameplateSprite(nick, isBot, customTag = null) {
+  const roleLabel = getRoleLabel(isBot, customTag);
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+  ctx.beginPath();
+  ctx.roundRect(42, 20, 428, 86, 22);
+  ctx.fill();
+
+  ctx.strokeStyle = customTag === 'Familia' ? '#4ade80' : (isBot ? '#38bdf8' : '#ff2a7a');
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 34px Montserrat, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(nick, 256, 62);
+
+  ctx.fillStyle = customTag === 'Familia' ? '#86efac' : (isBot ? '#7dd3fc' : '#fbcfe8');
+  ctx.font = 'bold 22px Montserrat, sans-serif';
+  ctx.fillText(`[${roleLabel}]`, 256, 94);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(2.55, 0.66, 1);
+  return sprite;
+}
+
+// ================= ROBOTS, PAREJAS Y FAMILIAS =================
+const femaleRobots = [
+  { name: "Sofía", isBot: true, role: "Café La Esquina", avatar: "👩🏻", skin: "#f4c7a1", hair: 0x3b2314, eye: "#3b82f6", shirt: 0xd946ef, x: -24, z: -24, y: 0.15,
+    greeting: "¡Hola! ¿Quieres sentarte conmigo en el café en pareja o charlar aquí?",
+    options: [
+      { text: "Sentémonos en pareja en el café ☕", req: null, love: 45, reply: "¡Qué plan tan bonito! Nos sentamos en pareja y charlamos." },
+      { text: "Te regalo estas cerezas 🍒 dulces.", req: "cherry", love: 55, reply: "¡Me encantan! Qué detalle tan bonito." },
+      { text: "¿Subimos juntos a un coche y recorremos el mundo?", req: "ride", love: 50, reply: "¡Me encanta la idea! Sube al coche [C] y te sigo." }
+    ]
+  },
+  { name: "Valeria", isBot: true, role: "Grand Hotel • Planta 2", avatar: "👩🏼", skin: "#eab68c", hair: 0xd4a038, eye: "#10b981", shirt: 0x0ea5e9, x: 21, z: -25, y: 4.35,
+    greeting: "¡Bienvenido a la segunda planta con barandillas de seguridad del Grand Hotel!",
+    options: [
+      { text: "La segunda planta se ve genial y muy segura contigo aquí.", req: null, love: 40, reply: "¡Qué directo! Me gusta tu estilo." },
+      { text: "Una rosa 🌹 para ti.", req: "rose", love: 65, reply: "¡Qué gesto tan elegante! Me has conquistado." },
+      { text: "¿Bajamos a dar una vuelta en coche?", req: "ride", love: 50, reply: "¡Vamos! Es un planazo." }
+    ]
+  },
+  { name: "Elena", isBot: true, role: "Floristería El Jardín", avatar: "👩🏽", skin: "#d49b6a", hair: 0x26170e, eye: "#78350f", shirt: 0xf43f5e, x: -24, z: 24, y: 0.15,
+    greeting: "¡Hola! Qué aroma a flores frescas hay en este invernadero.",
+    options: [
+      { text: "Ninguna flor de este salón supera tu sonrisa.", req: null, love: 45, reply: "¡Qué dulce! Me alegra verte." },
+      { text: "Compartamos estas cerezas 🍒.", req: "cherry", love: 55, reply: "¡Plan perfecto! Qué buen rato." },
+      { text: "¿Vamos a pasear en coche?", req: "ride", love: 50, reply: "¡Acepto encantada!" }
+    ]
+  },
+  { name: "Lucía", isBot: true, role: "Escuela Central", avatar: "👩🏻", skin: "#f1c29b", hair: 0x1c1917, eye: "#059669", shirt: 0x8b5cf6, x: 54, z: -20, y: 0.15,
+    greeting: "¡Hola! Estás cerca de la Escuela Central y de las rutas hacia las montañas y embalses.",
+    options: [
+      { text: "Me encantaría explorar la escuela, los embalses y las montañas contigo.", req: null, love: 45, reply: "¡Qué buena aventura! Disfruta el paseo." },
+      { text: "Te traje cerezas 🍒 para el camino.", req: "cherry", love: 55, reply: "¡Qué detalle tan rico!" },
+      { text: "¿Damos un paseo en coche?", req: "ride", love: 50, reply: "¡Vamos!" }
+    ]
+  }
+];
+
+const maleRobots = [
+  { name: "Mateo", isBot: true, role: "Café La Esquina", avatar: "🧑🏻", skin: "#f1c29b", hair: 0x2b1b12, eye: "#3b82f6", shirt: 0x0284c7, x: -24, z: -24, y: 0.15,
+    greeting: "¡Hola! ¿Nos sentamos en pareja en el café o damos una vuelta?",
+    options: [
+      { text: "Sentémonos en pareja en el café ☕", req: null, love: 45, reply: "¡Me parece genial! Tomemos algo en pareja." },
+      { text: "Te traje cerezas 🍒 frescas.", req: "cherry", love: 55, reply: "¡Qué detallazo! Me encantan." },
+      { text: "¿Subimos a un coche y recorremos las calles?", req: "ride", love: 50, reply: "¡Por supuesto! Vamos allá." }
+    ]
+  },
+  { name: "Lucas", isBot: true, role: "Grand Hotel • Planta 2", avatar: "🧑🏼", skin: "#e6b38a", hair: 0x855827, eye: "#10b981", shirt: 0xe11d48, x: 21, z: -25, y: 4.35,
+    greeting: "¡Qué tal arriba en la segunda planta con barandillas del hotel!",
+    options: [
+      { text: "La segunda planta está muy tranquila hoy.", req: null, love: 40, reply: "Totalmente de acuerdo. Tienes mucha chispa." },
+      { text: "Una rosa 🌹 para ti.", req: "rose", love: 65, reply: "¡Qué gran gesto! Me has sorprendido." },
+      { text: "¿Damos un paseo en coche por la ciudad?", req: "ride", love: 50, reply: "¡Me apunto sin dudarlo!" }
+    ]
+  },
+  { name: "Diego", isBot: true, role: "Floristería El Jardín", avatar: "🧑🏽", skin: "#cf9463", hair: 0x171717, eye: "#78350f", shirt: 0x7c3aed, x: -24, z: 24, y: 0.15,
+    greeting: "Vine a ver las plantas de este invernadero, tiene un aroma increíble.",
+    options: [
+      { text: "Qué suerte haber coincidido aquí dentro.", req: null, love: 45, reply: "La suerte es toda mía." },
+      { text: "Compartamos estas cerezas 🍒.", req: "cherry", love: 55, reply: "¡Planazo! Qué buen detalle." },
+      { text: "¿Vamos a dar una vuelta en coche?", req: "ride", love: 50, reply: "¡Vamos!" }
+    ]
+  },
+  { name: "Hugo", isBot: true, role: "Escuela Central", avatar: "🧑🏼", skin: "#f5cba7", hair: 0x92400e, eye: "#4f46e5", shirt: 0xd97706, x: 54, z: -20, y: 0.15,
+    greeting: "¡Hola! Por aquí está la Escuela Central y las rutas hacia los embalses con ciudades sumergidas.",
+    options: [
+      { text: "Qué gran descubrimiento, vamos a explorarlo.", req: null, love: 45, reply: "¡Será un gran viaje!" },
+      { text: "Traje cerezas 🍒 para compartir.", req: "cherry", love: 55, reply: "¡Qué gran idea!" },
+      { text: "¿Damos una vuelta en coche?", req: "ride", love: 50, reply: "¡Vamos!" }
+    ]
+  }
+];
+
+const familyMembers = [
+  { name: "Papá Gómez", customTag: "Familia", isBot: true, role: "Familia Gómez", avatar: "👨🏻", skin: "#f1c29b", hair: 0x2b1b12, eye: "#2563eb", shirt: 0x1d4ed8, isFemale: false, x: 18, z: 14, y: 0.15,
+    greeting: "¡Hola! Paseamos en familia por la ciudad.",
+    options: [{ text: "¡Qué bonita familia!", req: null, love: 25, reply: "¡Gracias! Disfruta el paseo." }]
+  },
+  { name: "Mamá Gómez", customTag: "Familia", isBot: true, role: "Familia Gómez", avatar: "👩🏻", skin: "#f4c7a1", hair: 0x451a03, eye: "#059669", shirt: 0xdb2777, isFemale: true, x: 20.5, z: 14, y: 0.15,
+    greeting: "¡Hola vecino! ¿Qué tal el día en esta temporada?",
+    options: [{ text: "¡Muy bien por aquí!", req: null, love: 25, reply: "¡Qué alegría saludarte!" }]
+  },
+  { name: "Hijo Leo", customTag: "Familia", isBot: true, role: "Familia Gómez", avatar: "👦🏻", skin: "#f1c29b", hair: 0x2b1b12, eye: "#2563eb", shirt: 0x16a34a, isFemale: false, x: 19.2, z: 16.5, y: 0.15,
+    greeting: "¡Mira, en los embalses gigantes hay toda una ciudad hundida debajo del agua!",
+    options: [{ text: "¡Vamos a verla!", req: null, love: 20, reply: "¡Sí, se ven los edificios y las calles!" }]
+  },
+  { name: "Familia Ruiz", customTag: "Familia", isBot: true, role: "Familia Ruiz", avatar: "👨🏽", skin: "#d49b6a", hair: 0x171717, eye: "#78350f", shirt: 0xd97706, isFemale: false, x: -52, z: 22, y: 0.15,
+    greeting: "La familia Ruiz saluda desde el barrio residencial.",
+    options: [{ text: "¡Hola familia Ruiz!", req: null, love: 25, reply: "¡Un saludo grande!" }]
+  },
+  { name: "Sra. Ruiz", customTag: "Familia", isBot: true, role: "Familia Ruiz", avatar: "👩🏽", skin: "#d49b6a", hair: 0x171717, eye: "#78350f", shirt: 0x9333ea, isFemale: true, x: -54.5, z: 22, y: 0.15,
+    greeting: "¡Qué bien se está aquí en familia!",
+    options: [{ text: "¡Totalmente de acuerdo!", req: null, love: 25, reply: "¡Gracias por pasar a saludar!" }]
+  }
+];
+
+// ================= CATÁLOGO DE LIBROS =================
+const BOOK_CATALOG = [
+  {
+    id: 'small_cheap',
+    title: 'Guía Rápida de Bolsillo',
+    specs: 'Pequeño • Barato',
+    price: 6,
+    pages: [
+      'Página 1 (Libro pequeño y barato): Un viaje corto comienza con una primera nota en el cuaderno.',
+      'Página 2: Los detalles sencillos construyen grandes historias en cualquier ciudad.'
+    ]
+  },
+  {
+    id: 'small_expensive',
+    title: 'Manuscrito Raro de Colección',
+    specs: 'Pequeño • Caro',
+    price: 38,
+    pages: [
+      'Página 1 (Libro pequeño y caro): Edición limitada en papel fino con tintas doradas.',
+      'Página 2: Lo valioso no depende del tamaño, sino de la precisión de cada palabra.'
+    ]
+  },
+  {
+    id: 'large_cheap',
+    title: 'Enciclopedia Usada de Barrio',
+    specs: 'Grande • Barato',
+    price: 9,
+    pages: [
+      'Página 1 (Libro grande y barato): Tomo voluminoso de segunda mano lleno de mapas y relatos.',
+      'Página 2: Páginas amplias con historias de arquitectos, viajeros y músicos.'
+    ]
+  },
+  {
+    id: 'large_expensive',
+    title: 'Gran Atlas Ilustrado de Oro',
+    specs: 'Grande • Caro',
+    price: 45,
+    pages: [
+      'Página 1 (Libro grande y caro): Obra monumental encuadernada en piel con ilustraciones detalladas.',
+      'Página 2: Cada lámina muestra horizontes lejanos, bosques y ciudades sumergidas.'
+    ]
+  }
+];
+
+// ================= ESTADO Y COORDENADAS DEL MUNDO =================
+let selectedGender = 'man';
+let playerNick = 'Jugador1';
+let gameState = 'menu';
+const MAX_LOVE = 300;
+let stats = {
+  hearts: 5,
+  money: 75,
+  cherries: 1,
+  roses: 0,
+  tickets: 0,
+  ownedBooks: [],
+  love: 0,
+  dates: 0,
+  speedBoost: 0
+};
+
+const keys = {};
+let activeTarget = null;
+let nearTarget = null;
+let nearInteractive = null;
+let nearDrivableCar = null;
+let drivingCar = null;
+let passengerTarget = null;
+let couplePartner = null;
+let isSitting = false;
+let sittingAnchor = null;
+let activeBenchApp = null;
+let benchTimedMode = null;
+let benchTimerRemaining = 0;
+let guitarStrums = 0;
+let lastCodeRewardTime = 0;
+let currentBookIndex = 0;
+let currentBookPage = 0;
+let roamoxAnimId = null;
+let phoneOpen = false;
+let currentPhoneTab = 'bag';
+
+const PLAYER_HOUSE_X = 56;
+const PLAYER_HOUSE_Z = 36;
+
+const ENTRY_PORTAL_X = -155;
+const ENTRY_PORTAL_Z = -155;
+
+const LOVE_FOREST_X = 950;
+const LOVE_FOREST_Z = -950;
+const LOVE_FOREST_RADIUS = 145;
+
+let inLoveForest = false;
+let lastForestEntryReturnPos = { x: -140, z: -140 };
+let portalCooldown = 0;
+let forestExitPortalMesh = null;
+let forestHeartPickups = [];
+
+let lastPickupPos = { x: 0, z: 11 };
+let hasMovedSincePickup = true;
+const CHERRY_LONG_RESPAWN_SEC = 90;
+
+const socialChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('cherry_city_social') : null;
+
+let moviePlaying = false;
+let movieCanvas, movieCtx, movieTexture;
+let worldHour = 11.5;
+
+let camYaw = 0;
+let camPitch = 0.44;
+let camDist = 14.5;
+let isDraggingMouse = false;
+let lastMouseX = 0;
+let lastMouseY = 0;
+
+// ================= THREE.JS Y COLISIONES ESTRICTAS =================
+let scene, camera, renderer, clock;
+let hemiLight, sunLight;
+let groundPlaneMesh;
+let playerObj, playerGroup, playerNameplate;
+let targets = [];
+let collectibles = [];
+let interactives = [];
+let floorPlatforms = [];
+let interiorZones = [];
+let cars = [];
+let boxColliders = [];     // { minX, maxX, minZ, maxZ, minY, maxY, solidTop? }
+let circleColliders = [];  // { x, z, r, minY, maxY }
+let mountainPeaks = [];    // { x, z, baseR, peakR, height }
+let streetLampBulbs = [];
+let streetLampLights = [];
+let windowMaterials = [];
+let fountainWater = null;
+let entryPortalRing = null;
+
+const WORLD_LIMIT = 1450;
+const PLAYER_RADIUS = 0.56;
+const CAR_RADIUS = 1.95;
+
+// Helper centralizado para registrar colisiones físicas de muebles, camas, barandillas y muros
+function addSolidBoxCollider(wx, wz, width, depth, minY, maxY) {
+  boxColliders.push({
+    minX: wx - width / 2,
+    maxX: wx + width / 2,
+    minZ: wz - depth / 2,
+    maxZ: wz + depth / 2,
+    minY,
+    maxY
+  });
+}
+
+function initThree() {
+  const container = document.getElementById('canvas-container');
+  scene = new THREE.Scene();
+  const sMeta = SEASON_META[selectedSeason];
+  scene.background = new THREE.Color(sMeta.skyHex);
+  scene.fog = new THREE.FogExp2(sMeta.fogHex, 0.0012);
+
+  camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 2200);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  container.appendChild(renderer.domElement);
+
+  clock = new THREE.Clock();
+
+  hemiLight = new THREE.HemisphereLight(0xe0f2fe, sMeta.groundHex, 1.05);
+  scene.add(hemiLight);
+
+  sunLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+  sunLight.position.set(70, 110, 50);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.width = 2048;
+  sunLight.shadow.mapSize.height = 2048;
+  const d = 180;
+  sunLight.shadow.camera.left = -d;
+  sunLight.shadow.camera.right = d;
+  sunLight.shadow.camera.top = d;
+  sunLight.shadow.camera.bottom = -d;
+  sunLight.shadow.camera.far = 420;
+  scene.add(sunLight);
+
+  initMovieCanvas();
+  buildExpandedWorld();
+  buildLargeLoveForest();
+  setupMouseControls();
+  setupSocialChannel();
+
+  document.getElementById('hud-season').textContent = sMeta.label;
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+}
+
+function setupSocialChannel() {
+  if (!socialChannel) return;
+  socialChannel.onmessage = (ev) => {
+    if (gameState !== 'playing' || !ev.data) return;
+    if (ev.data.type === 'player_join' && ev.data.nick) {
+      const cleanRealNick = sanitizeRealPlayerNick(ev.data.nick);
+      if (cleanRealNick === playerNick) return;
+      addCharacterActor({
+        name: cleanRealNick,
+        isBot: false,
+        role: 'Jugador conectado',
+        avatar: ev.data.gender === 'woman' ? '👩🏻' : '🧑🏻',
+        skin: '#f2c49e',
+        hair: 0x2b1b12,
+        eye: '#2563eb',
+        shirt: ev.data.gender === 'woman' ? 0xff2a7a : 0x0284c7,
+        isFemale: ev.data.gender === 'woman',
+        x: 4 + Math.random() * 6,
+        z: 6 + Math.random() * 6,
+        y: 0.15
+      });
+      showToast(`👋 ¡${cleanRealNick} [Jugador] ha entrado al mundo!`);
+    }
+  };
+}
+
+// ================= PELÍCULA REAL ANIMADA =================
+function initMovieCanvas() {
+  movieCanvas = document.createElement('canvas');
+  movieCanvas.width = 640;
+  movieCanvas.height = 360;
+  movieCtx = movieCanvas.getContext('2d');
+  movieTexture = new THREE.CanvasTexture(movieCanvas);
+  renderMovieFrame(0);
+}
+
+function renderMovieFrame(t) {
+  if (!movieCtx) return;
+  const w = movieCanvas.width;
+  const h = movieCanvas.height;
+
+  const skyGrad = movieCtx.createLinearGradient(0, 0, 0, h * 0.65);
+  if (!moviePlaying) {
+    skyGrad.addColorStop(0, '#0f172a');
+    skyGrad.addColorStop(1, '#1e293b');
+    movieCtx.fillStyle = skyGrad;
+    movieCtx.fillRect(0, 0, w, h);
+
+    movieCtx.fillStyle = '#e2e8f0';
+    movieCtx.font = 'bold 26px Montserrat, sans-serif';
+    movieCtx.textAlign = 'center';
+    movieCtx.fillText('🎬 GRAN CINE ESTRELLA — SALA PRINCIPAL', w / 2, h / 2 - 12);
+    movieCtx.fillStyle = '#94a3b8';
+    movieCtx.font = '600 18px Montserrat, sans-serif';
+    movieCtx.fillText('Compra una entrada en taquilla y siéntate en las butacas [C]', w / 2, h / 2 + 24);
+    movieTexture.needsUpdate = true;
+    return;
+  }
+
+  const cycle = Math.sin(t * 0.4);
+  skyGrad.addColorStop(0, cycle > 0 ? '#1d4ed8' : '#312e81');
+  skyGrad.addColorStop(0.6, cycle > 0 ? '#f97316' : '#ec4899');
+  skyGrad.addColorStop(1, '#fde047');
+  movieCtx.fillStyle = skyGrad;
+  movieCtx.fillRect(0, 0, w, h);
+
+  const orbX = ((t * 45) % (w + 120)) - 60;
+  const orbY = 95 + Math.sin(t * 0.8) * 25;
+  movieCtx.fillStyle = '#fef08a';
+  movieCtx.beginPath();
+  movieCtx.arc(orbX, orbY, 34, 0, Math.PI * 2);
+  movieCtx.fill();
+
+  movieCtx.fillStyle = '#1e1b4b';
+  movieCtx.beginPath();
+  movieCtx.moveTo(0, h * 0.62);
+  movieCtx.lineTo(140, h * 0.36);
+  movieCtx.lineTo(290, h * 0.58);
+  movieCtx.lineTo(460, h * 0.32);
+  movieCtx.lineTo(640, h * 0.62);
+  movieCtx.closePath();
+  movieCtx.fill();
+
+  const seaGrad = movieCtx.createLinearGradient(0, h * 0.62, 0, h);
+  seaGrad.addColorStop(0, '#0284c7');
+  seaGrad.addColorStop(1, '#0f172a');
+  movieCtx.fillStyle = seaGrad;
+  movieCtx.fillRect(0, h * 0.62, w, h * 0.38);
+
+  movieCtx.fillStyle = 'rgba(254, 240, 138, 0.45)';
+  for (let i = 0; i < 14; i++) {
+    const rx = orbX + Math.sin(t * 4 + i) * 28;
+    const ry = h * 0.65 + i * 9;
+    const rw = 50 - i * 2.5;
+    movieCtx.fillRect(rx - rw / 2, ry, rw, 3);
+  }
+
+  movieCtx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+  movieCtx.fillRect(110, h - 46, w - 220, 32);
+  movieCtx.fillStyle = '#fff';
+  movieCtx.font = 'bold 16px Montserrat, sans-serif';
+  movieCtx.textAlign = 'center';
+  movieCtx.fillText('★ ESTRENO: "HORIZONTES DE CHERRY CITY" ★', w / 2, h - 25);
+
+  movieTexture.needsUpdate = true;
+}
+
+// ================= ROSTRO Y PERSONAJES =================
+function createNormalFaceTexture(skinHex, eyeHex, isFemale) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = skinHex;
+  ctx.fillRect(0, 0, 512, 512);
+
+  const skinGrad = ctx.createRadialGradient(256, 240, 40, 256, 256, 250);
+  skinGrad.addColorStop(0, 'rgba(255,255,255,0.14)');
+  skinGrad.addColorStop(0.7, 'rgba(0,0,0,0)');
+  skinGrad.addColorStop(1, 'rgba(90,45,25,0.22)');
+  ctx.fillStyle = skinGrad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  const cheekAlpha = isFemale ? 0.22 : 0.1;
+  [185, 327].forEach(cx => {
+    const blush = ctx.createRadialGradient(cx, 285, 5, cx, 285, 38);
+    blush.addColorStop(0, `rgba(225, 85, 105, ${cheekAlpha})`);
+    blush.addColorStop(1, 'rgba(225, 85, 105, 0)');
+    ctx.fillStyle = blush;
+    ctx.beginPath();
+    ctx.arc(cx, 285, 38, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  [202, 310].forEach((ex, idx) => {
+    const ey = 236;
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, 23, 12.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = eyeHex;
+    ctx.beginPath();
+    ctx.arc(ex, ey, 10.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#09090b';
+    ctx.beginPath();
+    ctx.arc(ex, ey, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(ex - 3.5, ey - 3.5, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#1c1917';
+    ctx.lineWidth = isFemale ? 4 : 2.8;
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, 23, 12.5, 0, Math.PI * 1.08, Math.PI * 1.92);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#29180e';
+    ctx.lineWidth = isFemale ? 4.5 : 6.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    const dir = idx === 0 ? -1 : 1;
+    ctx.moveTo(ex - 22 * dir, ey - 22);
+    ctx.quadraticCurveTo(ex, ey - 28, ex + 22 * dir, ey - 20);
+    ctx.stroke();
+  });
+
+  ctx.strokeStyle = 'rgba(110, 58, 35, 0.35)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(250, 245);
+  ctx.lineTo(246, 286);
+  ctx.quadraticCurveTo(256, 294, 266, 286);
+  ctx.stroke();
+
+  const mouthY = 334;
+  ctx.fillStyle = isFemale ? '#c84b68' : '#b56565';
+  ctx.beginPath();
+  ctx.moveTo(226, mouthY);
+  ctx.quadraticCurveTo(244, mouthY - 9, 256, mouthY - 5);
+  ctx.quadraticCurveTo(268, mouthY - 9, 286, mouthY);
+  ctx.quadraticCurveTo(256, mouthY + 15, 226, mouthY);
+  ctx.fill();
+
+  return new THREE.CanvasTexture(canvas);
+}
+
+function createPersonMesh({ skin = "#f1c29b", hair = 0x2b1b12, eye = "#2563eb", shirt = 0x3b82f6, pants = 0x1e293b, isFemale = false }) {
+  const group = new THREE.Group();
+
+  const skinMat = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.6 });
+  const faceTex = createNormalFaceTexture(skin, eye, isFemale);
+  const faceMat = new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.55 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: hair, roughness: 0.72 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color: shirt, roughness: 0.55 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: pants, roughness: 0.7 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.5 });
+
+  const legGeo = new THREE.CylinderGeometry(0.14, 0.12, 0.88, 12);
+  const leftLeg = new THREE.Mesh(legGeo, pantsMat);
+  leftLeg.position.set(-0.18, 0.52, 0);
+  leftLeg.castShadow = true;
+  group.add(leftLeg);
+
+  const rightLeg = new THREE.Mesh(legGeo, pantsMat);
+  rightLeg.position.set(0.18, 0.52, 0);
+  rightLeg.castShadow = true;
+  group.add(rightLeg);
+
+  const shoeGeo = new THREE.BoxGeometry(0.26, 0.15, 0.42);
+  const leftShoe = new THREE.Mesh(shoeGeo, shoeMat);
+  leftShoe.position.set(0, -0.44, 0.06);
+  leftLeg.add(leftShoe);
+
+  const rightShoe = new THREE.Mesh(shoeGeo, shoeMat);
+  rightShoe.position.set(0, -0.44, 0.06);
+  rightLeg.add(rightShoe);
+
+  const torso = new THREE.Mesh(
+    new THREE.CylinderGeometry(isFemale ? 0.32 : 0.38, isFemale ? 0.28 : 0.33, 0.96, 16),
+    shirtMat
+  );
+  torso.scale.set(1.05, 1, 0.68);
+  torso.position.set(0, 1.44, 0);
+  torso.castShadow = true;
+  group.add(torso);
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.22, 12), skinMat);
+  neck.position.set(0, 1.98, 0);
+  group.add(neck);
+
+  const armGeo = new THREE.CylinderGeometry(0.1, 0.085, 0.76, 12);
+  const handGeo = new THREE.SphereGeometry(0.11, 10, 10);
+
+  const leftArm = new THREE.Mesh(armGeo, shirtMat);
+  leftArm.position.set(-0.46, 1.48, 0);
+  const leftHand = new THREE.Mesh(handGeo, skinMat);
+  leftHand.position.set(0, -0.41, 0);
+  leftArm.add(leftHand);
+  group.add(leftArm);
+
+  const rightArm = new THREE.Mesh(armGeo, shirtMat);
+  rightArm.position.set(0.46, 1.48, 0);
+  const rightHand = new THREE.Mesh(handGeo, skinMat);
+  rightHand.position.set(0, -0.41, 0);
+  rightArm.add(rightHand);
+  group.add(rightArm);
+
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0, 2.34, 0);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 28, 28), faceMat);
+  head.rotation.y = -Math.PI / 2;
+  head.scale.set(0.95, 1.08, 0.92);
+  head.castShadow = true;
+  headGroup.add(head);
+
+  const hairCap = new THREE.Mesh(
+    new THREE.SphereGeometry(0.382, 24, 24, 0, Math.PI * 2, 0, isFemale ? Math.PI * 0.65 : Math.PI * 0.52),
+    hairMat
+  );
+  hairCap.position.set(0, 0.03, -0.03);
+  hairCap.rotation.x = -0.15;
+  headGroup.add(hairCap);
+
+  if (isFemale) {
+    const longHair = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.78, 16, 1, false, Math.PI * 0.6, Math.PI * 0.8), hairMat);
+    longHair.position.set(0, -0.22, -0.06);
+    headGroup.add(longHair);
+  }
+
+  group.add(headGroup);
+  return { group, leftLeg, rightLeg, leftArm, rightArm };
+}
+
+// ================= CARTELES, EDIFICIOS, GRAND HOTEL CON BARANDILLAS Y MUEBLES SÓLIDOS =================
+function createShopSign(title, subtitle, accentColor, width = 8.4, height = 1.5) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, 512, 128);
+  ctx.fillStyle = accentColor;
+  ctx.fillRect(0, 0, 512, 10);
+  ctx.fillRect(0, 118, 512, 10);
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 32px Montserrat, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(title, 256, 56);
+
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '600 20px Montserrat, sans-serif';
+  ctx.fillText(subtitle, 256, 94);
+
+  return new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvas) }));
+}
+
+function createWindow3D(w = 1.45, h = 1.85, winMat) {
+  const winGroup = new THREE.Group();
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(w, h), winMat);
+  winGroup.add(glass);
+
+  const topBar = new THREE.Mesh(new THREE.BoxGeometry(w + 0.16, 0.1, 0.12), frameMat);
+  topBar.position.y = h / 2;
+  const botBar = new THREE.Mesh(new THREE.BoxGeometry(w + 0.22, 0.14, 0.18), frameMat);
+  botBar.position.y = -h / 2;
+  const midCross = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, 0.08), frameMat);
+  winGroup.add(topBar, botBar, midCross);
+  return winGroup;
+}
+
+function addWinterIciclesToBuilding(group, b, isSouth) {
+  if (selectedSeason !== 'winter') return;
+  const iceMat = new THREE.MeshStandardMaterial({
+    color: 0xbae6fd,
+    emissive: 0x38bdf8,
+    emissiveIntensity: 0.25,
+    transparent: true,
+    opacity: 0.88,
+    roughness: 0.1
+  });
+  const zFront = isSouth ? b.d / 2 + 0.22 : -b.d / 2 - 0.22;
+  const count = Math.max(4, Math.floor(b.w / 2.2));
+  for (let i = 0; i < count; i++) {
+    const ix = -b.w / 2 + 1.2 + i * ((b.w - 2.4) / Math.max(1, count - 1));
+    const len = 0.65 + (i % 3) * 0.25;
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.14, len, 8), iceMat);
+    cone.rotation.x = Math.PI;
+    cone.position.set(ix, 3.35 - len / 2, zFront);
+    group.add(cone);
+
+    if (i === 1) {
+      icicleInteractives.push({
+        x: b.x + ix,
+        z: b.z + zFront + (isSouth ? 0.9 : -0.9),
+        y: 0.15,
+        radius: 2.3,
+        type: 'suck_icicle',
+        label: '🧊 Chupar carámbano de hielo [C]'
+      });
+    }
+  }
+}
+
+function buildGrandVenue(b) {
+  const group = new THREE.Group();
+  const wallMat = new THREE.MeshStandardMaterial({ color: b.wall, roughness: 0.78 });
+  const floorMat = new THREE.MeshStandardMaterial({ color: b.floorColor, roughness: 0.7 });
+  const glassShowcaseMat = new THREE.MeshStandardMaterial({
+    color: 0xe0f2fe,
+    transparent: true,
+    opacity: 0.24,
+    roughness: 0.1
+  });
+
+  const isSouth = b.face === 'south';
+  const doorWidth = 4.2;
+  const doorHeight = 3.5;
+  const sideWallW = (b.w - doorWidth) / 2;
+
+  const innerFloor = new THREE.Mesh(new THREE.BoxGeometry(b.w - 0.3, 0.22, b.d - 0.3), floorMat);
+  innerFloor.position.y = 0.08;
+  innerFloor.receiveShadow = true;
+  group.add(innerFloor);
+
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, 0.35), wallMat);
+  backWall.position.set(0, b.h / 2 + 0.15, isSouth ? -b.d / 2 : b.d / 2);
+  backWall.castShadow = true;
+  backWall.receiveShadow = true;
+  group.add(backWall);
+
+  [-b.w / 2, b.w / 2].forEach(sx => {
+    const side = new THREE.Mesh(new THREE.BoxGeometry(0.35, b.h, b.d), wallMat);
+    side.position.set(sx, b.h / 2 + 0.15, 0);
+    side.castShadow = true;
+    side.receiveShadow = true;
+    group.add(side);
+  });
+
+  const zFront = isSouth ? b.d / 2 : -b.d / 2;
+  const rotY = isSouth ? 0 : Math.PI;
+
+  const upperH = b.h - doorHeight;
+  const upperFront = new THREE.Mesh(new THREE.BoxGeometry(b.w, upperH, 0.35), wallMat);
+  upperFront.position.set(0, doorHeight + upperH / 2 + 0.15, zFront);
+  upperFront.castShadow = true;
+  group.add(upperFront);
+
+  [-1, 1].forEach(dir => {
+    const xCenter = dir * (doorWidth / 2 + sideWallW / 2);
+    const baseWall = new THREE.Mesh(new THREE.BoxGeometry(sideWallW, 0.7, 0.35), wallMat);
+    baseWall.position.set(xCenter, 0.5, zFront);
+    group.add(baseWall);
+
+    const showcase = new THREE.Mesh(new THREE.BoxGeometry(sideWallW - 0.4, doorHeight - 0.7, 0.08), glassShowcaseMat);
+    showcase.position.set(xCenter, 0.7 + (doorHeight - 0.7) / 2 + 0.15, zFront);
+    group.add(showcase);
+  });
+
+  const roof = new THREE.Mesh(
+    new THREE.BoxGeometry(b.w + 0.6, 0.5, b.d + 0.6),
+    new THREE.MeshStandardMaterial({ color: selectedSeason === 'winter' ? 0xf8fafc : 0x334155, roughness: 0.9 })
+  );
+  roof.position.y = b.h + 0.4;
+  group.add(roof);
+
+  const upperWinMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0xfbbf24, emissiveIntensity: 0.12 });
+  windowMaterials.push(upperWinMat);
+
+  const rows = Math.max(1, Math.floor((b.h - 5.2) / 3.2));
+  const cols = Math.max(1, Math.floor((b.w - 3) / 3.2));
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const win = createWindow3D(1.35, 1.75, upperWinMat);
+      const xPos = -((cols - 1) * 3.2) / 2 + c * 3.2;
+      const yPos = 5.4 + r * 3.2;
+      win.position.set(xPos, yPos, zFront + (isSouth ? 0.19 : -0.19));
+      win.rotation.y = rotY;
+      group.add(win);
+    }
+  }
+
+  const sign = createShopSign(b.sign, b.sub, b.accent, Math.min(b.w - 1.4, 9.6), 1.5);
+  sign.position.set(0, 4.1, zFront + (isSouth ? 0.22 : -0.22));
+  sign.rotation.y = rotY;
+  group.add(sign);
+
+  addWinterIciclesToBuilding(group, b, isSouth);
+
+  interiorZones.push({
+    minX: b.x - b.w / 2 + 0.3,
+    maxX: b.x + b.w / 2 - 0.3,
+    minZ: b.z - b.d / 2 + 0.3,
+    maxZ: b.z + b.d / 2 - 0.3,
+    indoorDist: 7.4,
+    indoorPitch: 0.34
+  });
+
+  populateGrandInterior(group, b, isSouth);
+
+  const wx = b.x, wz = b.z, halfW = b.w / 2, halfD = b.d / 2;
+  const backZ = isSouth ? wz - halfD : wz + halfD;
+  boxColliders.push({ minX: wx - halfW, maxX: wx + halfW, minZ: backZ - 0.35, maxZ: backZ + 0.35, minY: 0, maxY: b.h + 1 });
+  boxColliders.push({ minX: wx - halfW - 0.35, maxX: wx - halfW + 0.35, minZ: wz - halfD, maxZ: wz + halfD, minY: 0, maxY: b.h + 1 });
+  boxColliders.push({ minX: wx + halfW - 0.35, maxX: wx + halfW + 0.35, minZ: wz - halfD, maxZ: wz + halfD, minY: 0, maxY: b.h + 1 });
+
+  const frontZ = isSouth ? wz + halfD : wz - halfD;
+  boxColliders.push({ minX: wx - halfW, maxX: wx - doorWidth / 2, minZ: frontZ - 0.35, maxZ: frontZ + 0.35, minY: 0, maxY: b.h + 1 });
+  boxColliders.push({ minX: wx + doorWidth / 2, maxX: wx + halfW, minZ: frontZ - 0.35, maxZ: frontZ + 0.35, minY: 0, maxY: b.h + 1 });
+
+  return group;
+}
+
+// Helper para construir barandillas 3D reales y físicas con colisión en la 2ª planta
+function addSafetyRailing3D(group, worldOriginX, worldOriginZ, localX1, localZ1, localX2, localZ2, baseY) {
+  const railMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.65, roughness: 0.28 });
+  const postMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.35 });
+
+  const dx = localX2 - localX1;
+  const dz = localZ2 - localZ1;
+  const length = Math.hypot(dx, dz);
+  const midX = (localX1 + localX2) / 2;
+  const midZ = (localZ1 + localZ2) / 2;
+  const angle = Math.atan2(dx, dz);
+
+  // Pasamanos superior y barra intermedia
+  [1.05, 0.55].forEach(hOffset => {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, length), railMat);
+    bar.position.set(midX, baseY + hOffset, midZ);
+    bar.rotation.y = angle;
+    bar.castShadow = true;
+    group.add(bar);
+  });
+
+  // Postes verticales cada ~1.3m
+  const posts = Math.max(2, Math.round(length / 1.3) + 1);
+  for (let i = 0; i < posts; i++) {
+    const t = i / (posts - 1);
+    const px = localX1 + dx * t;
+    const pz = localZ1 + dz * t;
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.1, 10), postMat);
+    post.position.set(px, baseY + 0.55, pz);
+    post.castShadow = true;
+    group.add(post);
+  }
+
+  // Colisión física sólida de la barandilla en la 2ª planta (impide caerse al vacío)
+  const colW = Math.max(0.32, Math.abs(dx) + 0.24);
+  const colD = Math.max(0.32, Math.abs(dz) + 0.24);
+  addSolidBoxCollider(worldOriginX + midX, worldOriginZ + midZ, colW, colD, baseY - 0.1, baseY + 1.35);
+}
+
+function populateGrandInterior(group, b, isSouth) {
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.6 });
+  const zBack = isSouth ? -b.d / 2 + 2.2 : b.d / 2 - 2.2;
+
+  if (b.theme === 'hotel') {
+    // Mostrador de recepción sólido (no se atraviesa)
+    const receptionDesk = new THREE.Mesh(
+      new THREE.BoxGeometry(6.8, 1.25, 1.3),
+      new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.4 })
+    );
+    receptionDesk.position.set(-2.5, 0.78, zBack);
+    group.add(receptionDesk);
+    addSolidBoxCollider(b.x - 2.5, b.z + zBack, 6.8, 1.3, 0, 1.6);
+
+    interactives.push({
+      x: b.x - 2.5,
+      z: b.z + zBack + (isSouth ? 1.7 : -1.7),
+      y: 0.15,
+      radius: 2.8,
+      type: 'shop',
+      shopTheme: 'hotel',
+      shopName: b.sign,
+      label: '🛎️ Hablar en Recepción del Hotel [C]'
+    });
+
+    // Escalera ancha con pasamanos laterales
+    const stepCount = 14;
+    const stairLen = 7.2;
+    const stepH = 4.2 / stepCount;
+    const stepD = stairLen / stepCount;
+    for (let s = 0; s < stepCount; s++) {
+      const sy = (s + 1) * stepH;
+      const sz = 1.8 - s * stepD;
+      const stepMesh = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.25, stepD + 0.1), woodMat);
+      stepMesh.position.set(4.5, sy - 0.12, sz);
+      stepMesh.castShadow = true;
+      stepMesh.receiveShadow = true;
+      group.add(stepMesh);
+    }
+
+    // Losa de 2ª planta (x local de -7.85 a +2.95)
+    const secondFloor = new THREE.Mesh(
+      new THREE.BoxGeometry(10.8, 0.28, b.d - 0.6),
+      new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.68 })
+    );
+    secondFloor.position.set(-2.45, 4.2, 0);
+    secondFloor.receiveShadow = true;
+    group.add(secondFloor);
+
+    // BARANDILLAS EN EL BORDE DE LA 2ª PLANTA (x local = +2.85, desde z = -1.6 hasta z = +6.5, dejando paso libre desde la escalera en z = -6.5..-1.6)
+    addSafetyRailing3D(group, b.x, b.z, 2.85, -1.6, 2.85, b.d / 2 - 0.4, 4.35);
+    // Barandilla protectora trasera en el hueco de la escalera (z local = -1.6, desde x = +2.85 hasta x = +6.2)
+    addSafetyRailing3D(group, b.x, b.z, 2.85, -1.6, 6.2, -1.6, 4.35);
+
+    // CAMA DEL GRAND HOTEL EN 2ª PLANTA — 100% SÓLIDA (NO SE ATRAVIESA)
+    const bedLocalX = -4.5;
+    const bedLocalZ = -3.5;
+    const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.45, 3.0), woodMat);
+    bedFrame.position.set(bedLocalX, 4.55, bedLocalZ);
+    const mattress = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.32, 2.75), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+    mattress.position.set(bedLocalX, 4.9, bedLocalZ);
+    const headboard = new THREE.Mesh(new THREE.BoxGeometry(2.65, 1.15, 0.22), woodMat);
+    headboard.position.set(bedLocalX, 4.9, bedLocalZ - 1.42);
+    const pillow1 = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.16, 0.5), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+    pillow1.position.set(bedLocalX - 0.55, 5.12, bedLocalZ - 1.0);
+    const pillow2 = pillow1.clone();
+    pillow2.position.set(bedLocalX + 0.55, 5.12, bedLocalZ - 1.0);
+    group.add(bedFrame, mattress, headboard, pillow1, pillow2);
+
+    // Colisión física estricta de la cama en la 2ª planta (minY: 4.2, maxY: 5.8)
+    addSolidBoxCollider(b.x + bedLocalX, b.z + bedLocalZ, 2.7, 3.1, 4.2, 5.85);
+
+    // Mesita de noche y lámpara en 2ª planta (también sólidas)
+    const nightstand = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.65, 0.9), woodMat);
+    nightstand.position.set(bedLocalX + 2.0, 4.65, bedLocalZ - 1.0);
+    group.add(nightstand);
+    addSolidBoxCollider(b.x + bedLocalX + 2.0, b.z + bedLocalZ - 1.0, 0.95, 0.95, 4.2, 5.3);
+
+    // Interacción para acostarse en la cama de la 2ª planta
+    interactives.push({
+      x: b.x + bedLocalX + 2.0,
+      z: b.z + bedLocalZ + 0.6,
+      y: 4.35,
+      radius: 2.3,
+      type: 'hotel_bed',
+      label: '🛏️ Descansar en la cama de la Suite (+2 ❤️ y +15 💘) [C]'
+    });
+
+    floorPlatforms.push({
+      minX: b.x - b.w / 2 + 0.4,
+      maxX: b.x + 2.95,
+      minZ: b.z - b.d / 2 + 0.4,
+      maxZ: b.z + b.d / 2 - 0.4,
+      floorY: 4.35
+    });
+  } else if (b.theme === 'cinema') {
+    const screenFrame = new THREE.Mesh(new THREE.BoxGeometry(10.4, 4.6, 0.25), new THREE.MeshStandardMaterial({ color: 0x09090b }));
+    screenFrame.position.set(0, 3.1, -b.d / 2 + 0.5);
+    group.add(screenFrame);
+
+    const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(9.8, 4.1), new THREE.MeshBasicMaterial({ map: movieTexture }));
+    screenMesh.position.set(0, 3.1, -b.d / 2 + 0.65);
+    group.add(screenMesh);
+
+    const ticketDesk = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.15, 1.0), new THREE.MeshStandardMaterial({ color: 0xb91c1c }));
+    ticketDesk.position.set(0, 0.72, 3.8);
+    group.add(ticketDesk);
+    addSolidBoxCollider(b.x, b.z + 3.8, 4.2, 1.0, 0, 1.5);
+
+    interactives.push({
+      x: b.x,
+      z: b.z + 2.4,
+      y: 0.15,
+      radius: 2.6,
+      type: 'shop',
+      shopTheme: 'cinema',
+      shopName: b.sign,
+      label: '🎟️ Comprar entradas en taquilla [C]'
+    });
+
+    const seatMat = new THREE.MeshStandardMaterial({ color: 0x991b1c, roughness: 0.6 });
+    [-1.5, -4.0].forEach(rowZ => {
+      [-3.6, -1.2, 1.2, 3.6].forEach(seatX => {
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.95, 1.1), seatMat);
+        seat.position.set(seatX, 0.65, rowZ);
+        group.add(seat);
+        addSolidBoxCollider(b.x + seatX, b.z + rowZ, 1.3, 1.1, 0, 1.2);
+      });
+    });
+
+    interactives.push({
+      x: b.x,
+      z: b.z - 0.2,
+      y: 0.15,
+      radius: 3.2,
+      type: 'cinema_seat',
+      seatX: b.x,
+      seatZ: b.z - 1.5,
+      faceAngle: Math.PI,
+      label: '🎬 Sentarse y ver la película [C]'
+    });
+  } else if (b.theme === 'player_house') {
+    const sofa = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.8, 1.0), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+    sofa.position.set(-4.2, 0.55, -2.5);
+    addSolidBoxCollider(b.x - 4.2, b.z - 2.5, 2.8, 1.0, 0, 1.1);
+
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.5, 2.8), new THREE.MeshStandardMaterial({ color: 0xf43f5e }));
+    bed.position.set(4.2, 0.45, -2.5);
+    addSolidBoxCollider(b.x + 4.2, b.z - 2.5, 2.6, 2.8, 0, 0.95);
+    group.add(sofa, bed);
+
+    interactives.push({
+      x: b.x,
+      z: b.z + 1.2,
+      y: 0.15,
+      radius: 3.2,
+      type: 'shop',
+      shopTheme: 'player_house',
+      shopName: '🏠 Tu Casa Propia',
+      label: '🏠 Gestionar Tu Casa (Descansar / Guardar / Cobrar) [C]'
+    });
+  } else if (b.theme === 'school') {
+    const board = new THREE.Mesh(new THREE.BoxGeometry(7.2, 2.4, 0.2), new THREE.MeshStandardMaterial({ color: 0x14532d }));
+    board.position.set(0, 2.2, -b.d / 2 + 0.5);
+    group.add(board);
+
+    [-4.2, 0, 4.2].forEach(dx => {
+      [-1.5, 1.8].forEach(dz => {
+        const desk = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.85, 1.1), woodMat);
+        desk.position.set(dx, 0.55, dz);
+        group.add(desk);
+        addSolidBoxCollider(b.x + dx, b.z + dz, 2.1, 1.1, 0, 1.0);
+      });
+    });
+
+    interactives.push({
+      x: b.x,
+      z: b.z + 0.5,
+      y: 0.15,
+      radius: 3.0,
+      type: 'shop',
+      shopTheme: 'school',
+      shopName: b.sign,
+      label: '🏫 Estudiar en la Escuela Central [C]'
+    });
+  } else {
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(6.5, 1.15, 1.1), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
+    counter.position.set(0, 0.72, zBack);
+    group.add(counter);
+    addSolidBoxCollider(b.x, b.z + zBack, 6.5, 1.1, 0, 1.4);
+
+    interactives.push({
+      x: b.x,
+      z: b.z + zBack + (isSouth ? 1.6 : -1.6),
+      y: 0.15,
+      radius: 2.6,
+      type: 'shop',
+      shopTheme: b.theme,
+      shopName: b.sign,
+      label: `🛍️ Comprar en ${b.sign} [C]`
+    });
+
+    if (b.theme === 'cafe') {
+      [[-4.8, 1.5], [4.8, 1.5], [-4.8, -1.8], [4.8, -1.8]].forEach(([tx, tz]) => {
+        const table = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.12, 16), woodMat);
+        table.position.set(tx, 0.98, tz);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.88, 10), woodMat);
+        leg.position.set(tx, 0.54, tz);
+        group.add(table, leg);
+        circleColliders.push({ x: b.x + tx, z: b.z + tz, r: 1.05, minY: 0, maxY: 1.2 });
+      });
+
+      interactives.push({
+        x: b.x - 4.8,
+        z: b.z + 2.8,
+        y: 0.15,
+        radius: 2.6,
+        type: 'cafe_table',
+        seatX: b.x - 4.8,
+        seatZ: b.z + 2.8,
+        faceAngle: Math.PI,
+        label: '☕ Sentarse en el Café (Solo o en Pareja) [C]'
+      });
+    } else if (b.theme === 'florist') {
+      const colors = [0xf43f5e, 0xfacc15, 0xec4899, 0x38bdf8, 0xa855f7];
+      [[-5.0, 2.0], [5.0, 2.0], [-5.0, -1.5], [5.0, -1.5]].forEach(([fx, fz], i) => {
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.38, 0.8, 12), new THREE.MeshStandardMaterial({ color: 0xc2410c }));
+        pot.position.set(fx, 0.55, fz);
+        const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.7, 1), new THREE.MeshStandardMaterial({ color: colors[i % colors.length] }));
+        bush.position.set(fx, 1.32, fz);
+        group.add(pot, bush);
+        circleColliders.push({ x: b.x + fx, z: b.z + fz, r: 0.65, minY: 0, maxY: 2.0 });
+      });
+    }
+  }
+}
+
+function buildResidentialBuilding(b) {
+  const group = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(b.w, b.h, b.d),
+    new THREE.MeshStandardMaterial({ color: b.wall, roughness: 0.82 })
+  );
+  body.position.y = b.h / 2 + 0.15;
+  body.castShadow = true;
+  body.receiveShadow = true;
+  group.add(body);
+
+  const roof = new THREE.Mesh(
+    new THREE.BoxGeometry(b.w + 0.6, 0.5, b.d + 0.6),
+    new THREE.MeshStandardMaterial({ color: selectedSeason === 'winter' ? 0xf8fafc : 0x334155 })
+  );
+  roof.position.y = b.h + 0.4;
+  group.add(roof);
+
+  const winMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0xfbbf24, emissiveIntensity: 0.1 });
+  windowMaterials.push(winMat);
+
+  const rows = Math.max(1, Math.floor((b.h - 3) / 3.1));
+  const cols = Math.max(1, Math.floor((b.w - 2.5) / 3.0));
+  const isSouth = b.face === 'south';
+  const zFront = isSouth ? b.d / 2 + 0.08 : -b.d / 2 - 0.08;
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const win = createWindow3D(1.3, 1.7, winMat);
+      const xPos = -((cols - 1) * 3.0) / 2 + c * 3.0;
+      win.position.set(xPos, 3.0 + r * 3.1, zFront);
+      win.rotation.y = isSouth ? 0 : Math.PI;
+      group.add(win);
+    }
+  }
+
+  const sign = createShopSign(b.sign, b.sub, b.accent, Math.min(b.w - 1.4, 7.6), 1.3);
+  sign.position.set(0, 2.6, isSouth ? b.d / 2 + 0.14 : -b.d / 2 - 0.14);
+  sign.rotation.y = isSouth ? 0 : Math.PI;
+  group.add(sign);
+
+  addWinterIciclesToBuilding(group, b, isSouth);
+
+  boxColliders.push({
+    minX: b.x - b.w / 2,
+    maxX: b.x + b.w / 2,
+    minZ: b.z - b.d / 2,
+    maxZ: b.z + b.d / 2,
+    minY: 0,
+    maxY: b.h + 1
+  });
+
+  return group;
+}
+
+// ================= TODAS LAS MONTAÑAS ESCALABLES HASTA LA CIMA =================
+function buildPerimeterMountains() {
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.92, flatShading: true });
+  const snowMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8, flatShading: true });
+  const grassPeakMat = new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.88, flatShading: true });
+
+  const peaks = [
+    { x: ENTRY_PORTAL_X + 34, z: ENTRY_PORTAL_Z + 34, baseR: 36, peakR: 7.5, height: 24 },
+    { x: -215, z: -60, baseR: 44, peakR: 9, height: 32 },
+    { x: -215, z: 85, baseR: 46, peakR: 9, height: 34 },
+    { x: -80, z: -225, baseR: 44, peakR: 9, height: 31 },
+    { x: 95, z: -230, baseR: 48, peakR: 10, height: 36 },
+    { x: 225, z: -90, baseR: 44, peakR: 9, height: 30 },
+    { x: 230, z: 80, baseR: 46, peakR: 9, height: 32 },
+    { x: 115, z: 210, baseR: 42, peakR: 8, height: 27 },
+    { x: -120, z: 210, baseR: 42, peakR: 8, height: 28 }
+  ];
+
+  peaks.forEach(p => {
+    mountainPeaks.push(p);
+
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(p.peakR, p.baseR, p.height, 32), rockMat);
+    cone.position.set(p.x, p.height / 2 - 0.1, p.z);
+    cone.castShadow = true;
+    cone.receiveShadow = true;
+    scene.add(cone);
+
+    const cap = new THREE.Mesh(
+      new THREE.CylinderGeometry(p.peakR * 0.96, p.peakR * 1.15, 1.2, 32),
+      selectedSeason === 'winter' ? snowMat : grassPeakMat
+    );
+    cap.position.set(p.x, p.height - 0.5, p.z);
+    scene.add(cap);
+  });
+
+  const portalGroup = new THREE.Group();
+  portalGroup.position.set(ENTRY_PORTAL_X, 0.1, ENTRY_PORTAL_Z);
+  entryPortalRing = new THREE.Mesh(
+    new THREE.TorusGeometry(2.7, 0.28, 16, 42),
+    new THREE.MeshStandardMaterial({ color: 0xff2a7a, emissive: 0xff2a7a, emissiveIntensity: 0.9 })
+  );
+  entryPortalRing.position.y = 2.8;
+  portalGroup.add(entryPortalRing);
+
+  const innerGlow = new THREE.Mesh(
+    new THREE.CircleGeometry(2.45, 32),
+    new THREE.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+  );
+  innerGlow.position.y = 2.8;
+  portalGroup.add(innerGlow);
+  scene.add(portalGroup);
+}
+
+// ================= EMBALSES GIGANTES CON FOSA PROFUNDA Y CIUDADES REALES BAJO EL AGUA =================
+function buildRiversReservoirsAndSea() {
+  const waterMat = new THREE.MeshStandardMaterial({
+    color: 0x0284c7,
+    transparent: true,
+    opacity: 0.62,
+    roughness: 0.12
+  });
+  const iceMat = new THREE.MeshStandardMaterial({
+    color: 0xe0f2fe,
+    transparent: true,
+    opacity: 0.88,
+    roughness: 0.15
+  });
+
+  const seaMesh = new THREE.Mesh(new THREE.PlaneGeometry(3200, 900), waterMat);
+  seaMesh.rotation.x = -Math.PI / 2;
+  seaMesh.position.set(0, 0.03, 770);
+  scene.add(seaMesh);
+
+  const rivers = [
+    { x: -135, z: 35, w: 14, len: 560 },
+    { x: 145, z: 20, w: 14, len: 580 }
+  ];
+
+  rivers.forEach(rv => {
+    const rWater = new THREE.Mesh(new THREE.BoxGeometry(rv.w, 0.12, rv.len), waterMat);
+    rWater.position.set(rv.x, 0.05, rv.z);
+    scene.add(rWater);
+
+    const iceSheet = new THREE.Mesh(
+      new THREE.BoxGeometry(rv.w - 0.6, 0.16, rv.len - 10),
+      iceMat
+    );
+    iceSheet.position.set(rv.x, 0.12, rv.z);
+    iceSheet.visible = selectedSeason === 'winter' || selectedSeason === 'spring';
+    scene.add(iceSheet);
+    riverIceMeshes.push(iceSheet);
+  });
+
+  const waterSurfaceY = selectedSeason === 'summer' ? -11.5 : -0.4;
+
+  const reservoirSpecs = [
+    { x: -560, z: -260, r: 260, depth: 18, name: "Gran Embalse Occidental (Ciudad Sumergida de San Valle)" },
+    { x: 580, z: -280, r: 275, depth: 18, name: "Gran Embalse Oriental (Antigua Metrópoli Sumergida)" }
+  ];
+
+  const sunkenStoneMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
+  const sunkenRoofMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 });
+  const sunkenRoadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.92 });
+  const sunkenWinMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.25 });
+
+  reservoirSpecs.forEach((res, idx) => {
+    const floorY = -res.depth;
+
+    const basinFloor = new THREE.Mesh(
+      new THREE.CylinderGeometry(res.r - 36, res.r - 36, 0.6, 48),
+      new THREE.MeshStandardMaterial({ color: 0x3f3f46, roughness: 0.95 })
+    );
+    basinFloor.position.set(res.x, floorY - 0.3, res.z);
+    basinFloor.receiveShadow = true;
+    scene.add(basinFloor);
+
+    const slopeWall = new THREE.Mesh(
+      new THREE.CylinderGeometry(res.r, res.r - 36, res.depth, 48, 1, true),
+      new THREE.MeshStandardMaterial({ color: 0x57534e, side: THREE.BackSide, roughness: 0.92 })
+    );
+    slopeWall.position.set(res.x, -res.depth / 2, res.z);
+    scene.add(slopeWall);
+
+    const roadA = new THREE.Mesh(new THREE.BoxGeometry(220, 0.2, 12), sunkenRoadMat);
+    roadA.position.set(res.x, floorY + 0.1, res.z);
+    const roadB = new THREE.Mesh(new THREE.BoxGeometry(12, 0.2, 220), sunkenRoadMat);
+    roadB.position.set(res.x, floorY + 0.1, res.z);
+    scene.add(roadA, roadB);
+
+    const clockTower = new THREE.Mesh(new THREE.BoxGeometry(10, 16, 10), sunkenStoneMat);
+    clockTower.position.set(res.x, floorY + 8, res.z);
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(7.2, 6, 4), sunkenRoofMat);
+    spire.rotation.y = Math.PI / 4;
+    spire.position.set(res.x, floorY + 19, res.z);
+    scene.add(clockTower, spire);
+
+    boxColliders.push({
+      minX: res.x - 5, maxX: res.x + 5,
+      minZ: res.z - 5, maxZ: res.z + 5,
+      minY: floorY, maxY: floorY + 22
+    });
+
+    const blocks = [
+      [-45, -45], [45, -45], [-45, 45], [45, 45],
+      [-95, -45], [95, -45], [-95, 45], [95, 45],
+      [-45, -95], [45, -95], [-45, 95], [45, 95]
+    ];
+
+    blocks.forEach(([bx, bz], bIdx) => {
+      const bw = 18 + (bIdx % 3) * 4;
+      const bd = 16 + (bIdx % 2) * 4;
+      const bh = 9 + (bIdx % 4) * 3.5;
+      const wx = res.x + bx;
+      const wz = res.z + bz;
+
+      const bMesh = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), sunkenStoneMat);
+      bMesh.position.set(wx, floorY + bh / 2, wz);
+      scene.add(bMesh);
+
+      const roofMesh = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.8, 0.6, bd + 0.8), sunkenRoofMat);
+      roofMesh.position.set(wx, floorY + bh + 0.3, wz);
+      scene.add(roofMesh);
+
+      const winPanel = new THREE.Mesh(new THREE.PlaneGeometry(bw - 3, bh - 2.5), sunkenWinMat);
+      winPanel.position.set(wx, floorY + bh / 2, wz + bd / 2 + 0.08);
+      scene.add(winPanel);
+
+      const sign = createShopSign(`ANTIGUO EDIFICIO #${bIdx + 1}`, "Ciudad Sumergida del Embalse", "#38bdf8", 9, 1.3);
+      sign.position.set(wx, floorY + 3.2, wz + bd / 2 + 0.14);
+      scene.add(sign);
+
+      boxColliders.push({
+        minX: wx - bw / 2, maxX: wx + bw / 2,
+        minZ: wz - bd / 2, maxZ: wz + bd / 2,
+        minY: floorY, maxY: floorY + bh + 1
+      });
+    });
+
+    const waterMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(res.r - 2, res.r - 2, 0.3, 48),
+      waterMat
+    );
+    waterMesh.position.set(res.x, waterSurfaceY, res.z);
+    scene.add(waterMesh);
+
+    const holeX = res.x + res.r - 55;
+    const holeZ = res.z;
+    if (selectedSeason === 'winter') {
+      const iceCover = new THREE.Mesh(
+        new THREE.CylinderGeometry(res.r - 1, res.r - 1, 0.45, 48),
+        iceMat
+      );
+      iceCover.position.set(res.x, -0.15, res.z);
+      scene.add(iceCover);
+
+      const holeRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.2, 4.2, 24),
+        new THREE.MeshBasicMaterial({ color: 0x0c4a6e, side: THREE.DoubleSide })
+      );
+      holeRing.rotation.x = -Math.PI / 2;
+      holeRing.position.set(holeX, 0.12, holeZ);
+      scene.add(holeRing);
+
+      interactives.push({
+        x: holeX,
+        z: holeZ,
+        y: 0.15,
+        radius: 6.5,
+        type: 'ice_hole',
+        reservoirIndex: idx,
+        label: '🕳️ Meterse / Salir por el agujero en el hielo hacia la ciudad sumergida [C]'
+      });
+    }
+
+    reservoirs.push({
+      ...res,
+      floorY,
+      waterSurfaceY,
+      holeX,
+      holeZ
+    });
+  });
+}
+
+// ================= BOSQUES, ZONA ABANDONADA Y EVENTOS DE TEMPORADA =================
+function addSolidTree(tx, tz, scale = 1, canopyHex = 0x2e6f40) {
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32 * scale, 0.45 * scale, 2.8 * scale, 8),
+    new THREE.MeshStandardMaterial({ color: 0x5c3a21 })
+  );
+  trunk.position.set(tx, 1.4 * scale, tz);
+  trunk.castShadow = true;
+  scene.add(trunk);
+
+  const crown = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(2.3 * scale, 1),
+    new THREE.MeshStandardMaterial({ color: canopyHex, roughness: 0.85 })
+  );
+  crown.position.set(tx, 4.2 * scale, tz);
+  crown.castShadow = true;
+  scene.add(crown);
+
+  circleColliders.push({
+    x: tx,
+    z: tz,
+    r: 0.72 * scale,
+    minY: 0,
+    maxY: 12
+  });
+}
+
+function buildForestsAbandonedTownAndSeasons() {
+  const canopyColor = selectedSeason === 'autumn' ? 0xea580c : (selectedSeason === 'winter' ? 0xf1f5f9 : 0x2e6f40);
+
+  const forestCenters = [
+    { cx: -245, cz: 115, count: 34, radius: 52 },
+    { cx: 260, cz: 115, count: 34, radius: 52 },
+    { cx: 0, cz: -310, count: 28, radius: 48 }
+  ];
+
+  forestCenters.forEach(fc => {
+    for (let i = 0; i < fc.count; i++) {
+      const a = (i * 2.39996);
+      const r = 8 + Math.sqrt(i / fc.count) * fc.radius;
+      const tx = fc.cx + Math.cos(a) * r;
+      const tz = fc.cz + Math.sin(a) * r;
+      addSolidTree(tx, tz, 0.95 + (i % 3) * 0.18, canopyColor);
+    }
+  });
+
+  const ghostMat = new THREE.MeshStandardMaterial({ color: 0x3f3f46, roughness: 0.95 });
+  const ghostSpots = [
+    { x: -95, z: 95, w: 9, d: 8, h: 6.5, label: "CASA ABANDONADA I" },
+    { x: -115, z: 95, w: 10, d: 9, h: 7.5, label: "FÁBRICA ABANDONADA" },
+    { x: -105, z: 114, w: 9, d: 8, h: 5.5, label: "PUEBLO ABANDONADO" }
+  ];
+  ghostSpots.forEach(gs => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(gs.w, gs.h, gs.d), ghostMat);
+    m.position.set(gs.x, gs.h / 2 + 0.05, gs.z);
+    m.castShadow = true;
+    scene.add(m);
+
+    const sign = createShopSign(gs.label, "Zona abandonada", "#94a3b8", 7.2, 1.1);
+    sign.position.set(gs.x, 2.5, gs.z + gs.d / 2 + 0.12);
+    scene.add(sign);
+
+    boxColliders.push({
+      minX: gs.x - gs.w / 2,
+      maxX: gs.x + gs.w / 2,
+      minZ: gs.z - gs.d / 2,
+      maxZ: gs.z + gs.d / 2,
+      minY: 0,
+      maxY: gs.h + 1
+    });
+  });
+
+  if (selectedSeason === 'summer') {
+    const waterPark = buildGrandVenue({
+      x: 82, z: 76, w: 20, d: 16, h: 10,
+      wall: 0x06b6d4, floorColor: 0x22d3ee,
+      sign: "ACUAPARQUE VERANO", sub: "Abierto • Toboganes y Piscinas",
+      accent: "#38bdf8", face: "south", theme: "waterpark"
+    });
+    waterPark.position.set(82, 0, 76);
+    scene.add(waterPark);
+
+    const pool = new THREE.Mesh(new THREE.BoxGeometry(14, 0.3, 9), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.8 }));
+    pool.position.set(82, 0.16, 91);
+    scene.add(pool);
+  } else if (selectedSeason === 'autumn') {
+    const halloweenExpo = buildGrandVenue({
+      x: 82, z: 76, w: 18, d: 15, h: 11,
+      wall: 0x581c87, floorColor: 0x27272a,
+      sign: "EXHIBICIÓN HALLOWEEN", sub: "Calabazas y Misterio",
+      accent: "#f97316", face: "south", theme: "halloween"
+    });
+    halloweenExpo.position.set(82, 0, 76);
+    scene.add(halloweenExpo);
+
+    const mazeCenterX = 82, mazeCenterZ = 104;
+    const wallH = 3.2;
+    const mazeWallMat = new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.85 });
+    const segments = [
+      { x: mazeCenterX, z: mazeCenterZ - 8, w: 18, d: 1.4 },
+      { x: mazeCenterX, z: mazeCenterZ + 8, w: 18, d: 1.4 },
+      { x: mazeCenterX - 8.5, z: mazeCenterZ, w: 1.4, d: 17 },
+      { x: mazeCenterX + 8.5, z: mazeCenterZ, w: 1.4, d: 17 },
+      { x: mazeCenterX - 3, z: mazeCenterZ - 2, w: 8, d: 1.2 },
+      { x: mazeCenterX + 3, z: mazeCenterZ + 3, w: 8, d: 1.2 }
+    ];
+    segments.forEach(sg => {
+      const mw = new THREE.Mesh(new THREE.BoxGeometry(sg.w, wallH, sg.d), mazeWallMat);
+      mw.position.set(sg.x, wallH / 2 + 0.05, sg.z);
+      mw.castShadow = true;
+      scene.add(mw);
+      boxColliders.push({
+        minX: sg.x - sg.w / 2, maxX: sg.x + sg.w / 2,
+        minZ: sg.z - sg.d / 2, maxZ: sg.z + sg.d / 2,
+        minY: 0, maxY: wallH + 1
+      });
+    });
+  } else if (selectedSeason === 'winter') {
+    const xmasCenter = buildGrandVenue({
+      x: 82, z: 76, w: 18, d: 15, h: 12,
+      wall: 0x991b1b, floorColor: 0xf1f5f9,
+      sign: "CENTRO NAVIDEÑO", sub: "Luces, Regalos y Carámbanos",
+      accent: "#4ade80", face: "south", theme: "xmas"
+    });
+    xmasCenter.position.set(82, 0, 76);
+    scene.add(xmasCenter);
+  }
+}
+
+// ================= BOSQUE DEL AMOR GRANDE (CON SALIDA SEGURA) =================
+function buildLargeLoveForest() {
+  const forestFloor = new THREE.Mesh(
+    new THREE.CircleGeometry(LOVE_FOREST_RADIUS + 4, 64),
+    new THREE.MeshStandardMaterial({ color: 0x701a75, roughness: 0.85 })
+  );
+  forestFloor.rotation.x = -Math.PI / 2;
+  forestFloor.position.set(LOVE_FOREST_X, 0.04, LOVE_FOREST_Z);
+  forestFloor.receiveShadow = true;
+  scene.add(forestFloor);
+
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a2511 });
+  const canopies = [
+    new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.75 }),
+    new THREE.MeshStandardMaterial({ color: 0xfb7185, roughness: 0.75 }),
+    new THREE.MeshStandardMaterial({ color: 0xe879f9, roughness: 0.75 })
+  ];
+
+  for (let i = 0; i < 84; i++) {
+    const a = (i / 84) * Math.PI * 2;
+    const r = LOVE_FOREST_RADIUS - 3;
+    const tx = LOVE_FOREST_X + Math.cos(a) * r;
+    const tz = LOVE_FOREST_Z + Math.sin(a) * r;
+
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.45, 3.8, 8), trunkMat);
+    trunk.position.set(tx, 1.9, tz);
+    scene.add(trunk);
+
+    const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(3.0, 1), canopies[i % canopies.length]);
+    crown.position.set(tx, 5.1, tz);
+    scene.add(crown);
+  }
+
+  for (let i = 0; i < 90; i++) {
+    const a = (i * 2.39996);
+    const r = 18 + Math.sqrt(i / 90) * (LOVE_FOREST_RADIUS - 26);
+    const tx = LOVE_FOREST_X + Math.cos(a) * r;
+    const tz = LOVE_FOREST_Z + Math.sin(a) * r;
+
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 3.4, 8), trunkMat);
+    trunk.position.set(tx, 1.7, tz);
+    scene.add(trunk);
+
+    const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(2.5 + (i % 3) * 0.4, 1), canopies[i % canopies.length]);
+    crown.position.set(tx, 4.6, tz);
+    scene.add(crown);
+  }
+
+  const heartMat = new THREE.MeshStandardMaterial({ color: 0xff2a7a, emissive: 0xdb2777, emissiveIntensity: 0.4 });
+  for (let h = 0; h < 18; h++) {
+    const ha = (h / 18) * Math.PI * 2;
+    const hr = 22 + (h % 4) * 24;
+    const hx = LOVE_FOREST_X + Math.cos(ha) * hr;
+    const hz = LOVE_FOREST_Z + Math.sin(ha) * hr;
+
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 0), heartMat);
+    gem.position.set(hx, 1.1, hz);
+    scene.add(gem);
+    forestHeartPickups.push({ mesh: gem, active: true });
+  }
+}
+
+function findNearestSafeSpot(targetX, targetZ) {
+  for (let r = 0; r <= 30; r += 2) {
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 6) {
+      const cx = targetX + Math.cos(a) * r;
+      const cz = targetZ + Math.sin(a) * r;
+      const cy = computeGroundHeight(cx, cz);
+      if (!checkCollision(cx, cz, cy, PLAYER_RADIUS)) {
+        return { x: cx, y: cy, z: cz };
+      }
+    }
+  }
+  return { x: 0, y: 0.15, z: 11 };
+}
+
+function enterLoveForest() {
+  if (portalCooldown > 0 || inLoveForest) return;
+  if (drivingCar) exitCar();
+  if (isSitting) standUp();
+
+  lastForestEntryReturnPos = findNearestSafeSpot(ENTRY_PORTAL_X + 10, ENTRY_PORTAL_Z + 10);
+
+  portalCooldown = 1.6;
+  inLoveForest = true;
+  removeForestExitPortal();
+
+  playerGroup.position.set(LOVE_FOREST_X, 0.15, LOVE_FOREST_Z + 28);
+  playerVy = 0;
+  playSfx('portal');
+  showToast('💘 Has entrado al gran Bosque del Amor. Pulsa [V] o el botón para abrir tu portal de salida');
+}
+
+function openExitPortalInForest() {
+  if (!inLoveForest || portalCooldown > 0) return;
+
+  if (!forestExitPortalMesh) {
+    const g = new THREE.Group();
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(2.2, 0.24, 14, 36),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.9 })
+    );
+    ring.position.y = 2.3;
+    g.add(ring);
+    forestExitPortalMesh = g;
+    scene.add(forestExitPortalMesh);
+  }
+
+  forestExitPortalMesh.position.set(playerGroup.position.x, 0.1, playerGroup.position.z);
+  forestExitPortalMesh.visible = true;
+
+  portalCooldown = 1.8;
+  inLoveForest = false;
+  removeForestExitPortal();
+
+  const safeExit = findNearestSafeSpot(lastForestEntryReturnPos.x, lastForestEntryReturnPos.z);
+  playerGroup.position.set(safeExit.x, safeExit.y, safeExit.z);
+  playerVy = 0;
+  playSfx('portal');
+  showToast('🌀 Portal de salida usado: has vuelto a una zona despejada');
+}
+
+function removeForestExitPortal() {
+  if (forestExitPortalMesh) forestExitPortalMesh.visible = false;
+}
+
+function unstuckPlayer() {
+  if (drivingCar) exitCar();
+  if (isSitting) standUp();
+  if (inLoveForest) {
+    inLoveForest = false;
+    removeForestExitPortal();
+    playerGroup.position.set(0, 0.15, 11);
+  } else {
+    const safe = findNearestSafeSpot(playerGroup.position.x + 3, playerGroup.position.z + 3);
+    playerGroup.position.set(safe.x, safe.y, safe.z);
+  }
+  underWinterIce = false;
+  diveOffset = 0;
+  playerVy = 0;
+  oxygen = 100;
+  showToast('🧭 Posición liberada en zona segura');
+}
+
+function buildExpandedWorld() {
+  const sMeta = SEASON_META[selectedSeason];
+
+  const groundShape = new THREE.Shape();
+  groundShape.moveTo(-1650, -1650);
+  groundShape.lineTo(1650, -1650);
+  groundShape.lineTo(1650, 1650);
+  groundShape.lineTo(-1650, 1650);
+  groundShape.closePath();
+
+  const hole1 = new THREE.Path();
+  hole1.absarc(-560, 260, 258, 0, Math.PI * 2, true);
+  groundShape.holes.push(hole1);
+
+  const hole2 = new THREE.Path();
+  hole2.absarc(580, 280, 273, 0, Math.PI * 2, true);
+  groundShape.holes.push(hole2);
+
+  const groundGeo = new THREE.ShapeGeometry(groundShape, 48);
+  groundGeo.rotateX(-Math.PI / 2);
+
+  groundPlaneMesh = new THREE.Mesh(
+    groundGeo,
+    new THREE.MeshStandardMaterial({ color: sMeta.groundHex, roughness: 0.92 })
+  );
+  groundPlaneMesh.receiveShadow = true;
+  scene.add(groundPlaneMesh);
+
+  const cityPavement = new THREE.Mesh(
+    new THREE.BoxGeometry(176, 0.2, 176),
+    new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 })
+  );
+  cityPavement.position.y = 0.05;
+  cityPavement.receiveShadow = true;
+  scene.add(cityPavement);
+
+  const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e2433, roughness: 0.8 });
+  [-58, 0, 58].forEach(rz => {
+    const r = new THREE.Mesh(new THREE.BoxGeometry(184, 0.24, 11), roadMat);
+    r.position.set(0, 0.06, rz);
+    r.receiveShadow = true;
+    scene.add(r);
+  });
+
+  [-58, 0, 58].forEach(rx => {
+    const r = new THREE.Mesh(new THREE.BoxGeometry(11, 0.25, 184), roadMat);
+    r.position.set(rx, 0.065, 0);
+    r.receiveShadow = true;
+    scene.add(r);
+  });
+
+  const fountainBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.4, 3.7, 0.8, 24),
+    new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5 })
+  );
+  fountainBase.position.set(0, 0.45, 0);
+  fountainBase.castShadow = true;
+  fountainBase.receiveShadow = true;
+  scene.add(fountainBase);
+
+  fountainWater = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.9, 2.9, 0.55, 24),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72, roughness: 0.15 })
+  );
+  fountainWater.position.set(0, 0.65, 0);
+  scene.add(fountainWater);
+
+  circleColliders.push({ x: 0, z: 0, r: 3.75, minY: 0, maxY: 4 });
+
+  const grandVenues = [
+    { x: -24, z: -26, w: 16, d: 14, h: 16, wall: 0x64748b, floorColor: 0x78350f, sign: "CAFÉ LA ESQUINA", sub: "Solo o en Pareja • Cafetería", accent: "#f97316", face: "south", theme: "cafe" },
+    { x: 24, z: -26, w: 16, d: 14, h: 19, wall: 0x52525b, floorColor: 0xfef3c7, sign: "GRAND HOTEL", sub: "Recepción y 2ª Planta con Barandillas", accent: "#38bdf8", face: "south", theme: "hotel" },
+    { x: -24, z: 26, w: 16, d: 14, h: 15, wall: 0x64748b, floorColor: 0x57534e, sign: "FLORISTERÍA EL JARDÍN", sub: "Invernadero • Flores", accent: "#f43f5e", face: "north", theme: "florist" },
+    { x: 24, z: 26, w: 15, d: 14, h: 17, wall: 0x52525b, floorColor: 0x451a03, sign: "LIBRERÍA CENTRAL", sub: "Libros Grandes y Pequeños", accent: "#ec4899", face: "north", theme: "bookstore" },
+    { x: 8, z: 26, w: 14, d: 15, h: 16, wall: 0x334155, floorColor: 0x7f1d1d, sign: "CINE ESTRELLA", sub: "Gran Sala y Taquilla", accent: "#f97316", face: "north", theme: "cinema" },
+    { x: 56, z: -26, w: 16, d: 14, h: 14, wall: 0x1e40af, floorColor: 0xf8fafc, sign: "ESCUELA CENTRAL", sub: "Aulas y Estudio", accent: "#38bdf8", face: "south", theme: "school" },
+    { x: PLAYER_HOUSE_X, z: PLAYER_HOUSE_Z, w: 14, d: 13, h: 11, wall: 0x0f766e, floorColor: 0xfef3c7, sign: "TU CASA PROPIA", sub: "Hogar del Jugador", accent: "#4ade80", face: "north", theme: "player_house" }
+  ];
+
+  grandVenues.forEach(b => {
+    const mesh = buildGrandVenue(b);
+    mesh.position.set(b.x, 0, b.z);
+    scene.add(mesh);
+  });
+
+  const residentialBuildings = [
+    { x: -10, z: -26, w: 10, d: 12, h: 15, wall: 0x78716c, sign: "RESIDENCIAL SOL", sub: "Familias y Vecinos", accent: "#eab308", face: "south" },
+    { x: 10, z: -26, w: 10, d: 12, h: 16, wall: 0x6b7280, sign: "EDIFICIO NORTE", sub: "Viviendas", accent: "#a855f7", face: "south" },
+    { x: -42, z: -16, w: 11, d: 11, h: 14, wall: 0x57534e, sign: "GALERÍA ARTE", sub: "Exposiciones", accent: "#ec4899", face: "north" },
+    { x: 42, z: -16, w: 11, d: 11, h: 16, wall: 0x64748b, sign: "TORRE ESTE", sub: "Residencial", accent: "#10b981", face: "north" },
+    { x: -42, z: 16, w: 11, d: 11, h: 13, wall: 0x78716c, sign: "APARTAMENTOS SUR", sub: "Familias", accent: "#f59e0b", face: "south" },
+    { x: 42, z: 16, w: 11, d: 11, h: 14, wall: 0x52525b, sign: "CENTRO CULTURAL", sub: "Salones", accent: "#38bdf8", face: "south" }
+  ];
+
+  residentialBuildings.forEach(b => {
+    const mesh = buildResidentialBuilding(b);
+    mesh.position.set(b.x, 0, b.z);
+    scene.add(mesh);
+  });
+
+  const benchCoords = [
+    { x: -13, z: -8, rot: 0 },
+    { x: 13, z: -8, rot: 0 },
+    { x: -13, z: 8, rot: Math.PI },
+    { x: 13, z: 8, rot: Math.PI }
+  ];
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.7 });
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6 });
+
+  benchCoords.forEach(b => {
+    const bench = new THREE.Group();
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 0.65), woodMat);
+    seat.position.y = 0.62;
+    seat.castShadow = true;
+    const back = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.6, 0.12), woodMat);
+    back.position.set(0, 0.98, -0.26);
+    back.rotation.x = -0.15;
+    bench.add(seat, back);
+
+    [-0.85, 0.85].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 0.6), metalMat);
+      leg.position.set(lx, 0.34, 0);
+      bench.add(leg);
+    });
+
+    bench.position.set(b.x, 0.15, b.z);
+    bench.rotation.y = b.rot;
+    scene.add(bench);
+
+    boxColliders.push({
+      minX: b.x - 1.1, maxX: b.x + 1.1,
+      minZ: b.z - 0.35, maxZ: b.z + 0.35,
+      minY: 0, maxY: 1.3
+    });
+
+    interactives.push({
+      x: b.x,
+      z: b.z,
+      y: 0.15,
+      radius: 2.2,
+      type: 'bench',
+      seatX: b.x,
+      seatZ: b.z,
+      faceAngle: b.rot,
+      label: '🪑 Sentarse en la banqueta [C]'
+    });
+  });
+
+  const lampCoords = [
+    [-7, -7], [7, -7], [-7, 7], [7, 7],
+    [-20, -7], [20, -7], [-20, 7], [20, 7]
+  ];
+  lampCoords.forEach(([lx, lz], idx) => {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.15, 5.2, 8), metalMat);
+    pole.position.set(lx, 2.7, lz);
+    scene.add(pole);
+
+    circleColliders.push({ x: lx, z: lz, r: 0.28, minY: 0, maxY: 5.5 });
+
+    const bMat = new THREE.MeshBasicMaterial({ color: 0xcbd5e1 });
+    streetLampBulbs.push(bMat);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 10), bMat);
+    head.position.set(lx, 5.3, lz);
+    scene.add(head);
+
+    if (idx < 4) {
+      const pLight = new THREE.PointLight(0xffb703, 0, 20);
+      pLight.position.set(lx, 5.0, lz);
+      scene.add(pLight);
+      streetLampLights.push(pLight);
+    }
+  });
+
+  buildPerimeterMountains();
+  buildRiversReservoirsAndSea();
+  buildForestsAbandonedTownAndSeasons();
+}
+
+// ================= ACTORES =================
+function addCharacterActor(item) {
+  const isBot = item.isBot === true;
+  const p = createPersonMesh({
+    skin: item.skin,
+    hair: item.hair,
+    eye: item.eye,
+    shirt: item.shirt,
+    pants: 0x1e293b,
+    isFemale: !!item.isFemale
+  });
+  p.group.position.set(item.x, item.y || 0.15, item.z);
+
+  const plate = createNameplateSprite(item.name, isBot, item.customTag || null);
+  plate.position.set(0, 3.25, 0);
+  p.group.add(plate);
+
+  scene.add(p.group);
+
+  targets.push({
+    ...item,
+    isBot,
+    group: p.group,
+    parts: p,
+    conquered: false,
+    inCar: false,
+    options: item.options || [
+      { text: "¡Hola! Qué buena tarde por aquí.", req: null, love: 35, reply: "¡Hola! Qué gusto saludarte." },
+      { text: "Te regalo estas cerezas 🍒.", req: "cherry", love: 50, reply: "¡Qué detalle tan rico! Gracias." },
+      { text: "¿Subimos a un coche y paseamos juntos?", req: "ride", love: 55, reply: "¡Me encanta! Súbete al coche [C] y nos vamos." }
+    ]
+  });
+}
+
+function findRandomFreeCherrySpot(excludePos = null) {
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const rx = (Math.random() - 0.5) * 160;
+    const rz = (Math.random() - 0.5) * 160;
+    if (checkCollision(rx, rz, 0.15, PLAYER_RADIUS)) continue;
+    if (excludePos && Math.hypot(rx - excludePos.x, rz - excludePos.z) < 8) continue;
+    return { x: rx, z: rz };
+  }
+  return { x: 18, z: -14 };
+}
+
+function spawnWorldActors() {
+  const isWoman = selectedGender === 'woman';
+  playerObj = createPersonMesh({
+    skin: "#f2c49e",
+    hair: isWoman ? 0x3b2314 : 0x1f2937,
+    eye: "#2563eb",
+    shirt: isWoman ? 0xff2a7a : 0x0284c7,
+    pants: 0x1e293b,
+    isFemale: isWoman
+  });
+  playerGroup = playerObj.group;
+  playerGroup.position.set(0, 0.15, 11);
+  lastPickupPos = { x: 0, z: 11 };
+
+  playerNameplate = createNameplateSprite(playerNick, false);
+  playerNameplate.position.set(0, 3.25, 0);
+  playerGroup.add(playerNameplate);
+
+  scene.add(playerGroup);
+
+  const robotList = selectedGender === 'man' ? femaleRobots : maleRobots;
+  robotList.forEach(r => {
+    addCharacterActor({
+      ...r,
+      isBot: true,
+      isFemale: selectedGender === 'man'
+    });
+  });
+
+  familyMembers.forEach(fm => addCharacterActor(fm));
+
+  addCharacterActor({
+    name: selectedGender === 'man' ? 'Alma' : 'Adrián',
+    isBot: true,
+    role: 'Bosque del Amor',
+    avatar: selectedGender === 'man' ? '👩🏻' : '🧑🏻',
+    skin: '#f4c7a1',
+    hair: selectedGender === 'man' ? 0xe11d48 : 0x2b1b12,
+    eye: '#ec4899',
+    shirt: 0xff2a7a,
+    isFemale: selectedGender === 'man',
+    x: LOVE_FOREST_X,
+    z: LOVE_FOREST_Z - 14,
+    y: 0.15,
+    greeting: 'Qué paz hay en este gran Bosque del Amor... Pulsa [V] o el botón cuando quieras volver.',
+    options: [
+      { text: 'Encontrar este rincón mágico contigo vale la pena.', req: null, love: 60, reply: '¡Qué momento tan especial en el bosque!' },
+      { text: 'Te regalo una rosa 🌹 del corazón.', req: 'rose', love: 80, reply: '¡Es preciosa! Gracias de corazón.' }
+    ]
+  });
+
+  spawnDrivableCar(-16, -2.5, 0, 0xdc2626);
+  spawnDrivableCar(16, 2.5, Math.PI, 0x2563eb);
+  spawnDrivableCar(0, -18, 0, 0xd97706);
+
+  for (let i = 0; i < 9; i++) {
+    const spot = findRandomFreeCherrySpot();
+    spawnCollectible(spot.x, spot.z, i < 6 ? 'cherry' : 'rose');
+  }
+}
+
+function spawnCollectible(x, z, type) {
+  const g = new THREE.Group();
+  if (type === 'cherry') {
+    const m = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.35 });
+    const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), m); b1.position.set(-0.16, 0, 0);
+    const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), m); b2.position.set(0.16, -0.04, 0);
+    g.add(b1, b2);
+  } else {
+    g.add(new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), new THREE.MeshStandardMaterial({ color: 0xf43f5e })));
+  }
+  const groundY = computeGroundHeight(x, z);
+  g.position.set(x, groundY + 0.9, z);
+  scene.add(g);
+  collectibles.push({
+    mesh: g,
+    type,
+    active: true,
+    respawnTimer: 0,
+    lastPos: { x, z }
+  });
+}
+
+function spawnDrivableCar(x, z, rotY, color) {
+  const carGroup = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(2.2, 0.82, 4.3),
+    new THREE.MeshStandardMaterial({ color, metalness: 0.45, roughness: 0.35 })
+  );
+  body.position.y = 0.64;
+  body.castShadow = true;
+  carGroup.add(body);
+
+  const cabin = new THREE.Mesh(
+    new THREE.BoxGeometry(1.85, 0.68, 2.2),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.25 })
+  );
+  cabin.position.set(0, 1.32, -0.2);
+  carGroup.add(cabin);
+
+  const wheelGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 14);
+  wheelGeo.rotateZ(Math.PI / 2);
+  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x09090b });
+  const wheelMeshes = [];
+  [[-1.12, 0.38, 1.35], [1.12, 0.38, 1.35], [-1.12, 0.38, -1.35], [1.12, 0.38, -1.35]].forEach(([wx, wy, wz]) => {
+    const w = new THREE.Mesh(wheelGeo, wheelMat);
+    w.position.set(wx, wy, wz);
+    carGroup.add(w);
+    wheelMeshes.push(w);
+  });
+
+  carGroup.position.set(x, 0.16, z);
+  carGroup.rotation.y = rotY;
+  scene.add(carGroup);
+  cars.push({ mesh: carGroup, wheels: wheelMeshes, speed: 0, steerAngle: 0 });
+}
+
+// ================= INTERACCIÓN, CAMA DEL HOTEL, AGUJERO HIELO Y CARÁMBANOS =================
+function triggerObjectAction() {
+  if (gameState !== 'playing') return;
+
+  if (drivingCar) {
+    exitCar();
+    return;
+  }
+
+  if (isSitting) {
+    standUp();
+    return;
+  }
+
+  if (nearDrivableCar) {
+    enterCar(nearDrivableCar);
+    return;
+  }
+
+  if (!nearInteractive) return;
+
+  if (nearInteractive.type === 'hotel_bed') {
+    stats.hearts = Math.min(6, stats.hearts + 2);
+    stats.love = Math.min(MAX_LOVE, stats.love + 15);
+    stamina = 100;
+    worldHour = (worldHour + 4) % 24;
+    updateHUD();
+    playSfx('love');
+    showToast('🛏️ Descansaste en la Suite del Grand Hotel (+2 ❤️, +15 💘 y energía al 100%)');
+    return;
+  }
+
+  if (nearInteractive.type === 'ice_hole') {
+    const res = reservoirs[nearInteractive.reservoirIndex];
+    if (!underWinterIce) {
+      underWinterIce = true;
+      diveOffset = -6.0;
+      playerGroup.position.set(res.holeX - 6, -6.0, res.holeZ);
+      showToast('🕳️ ¡Bajaste por el agujero en el hielo! Usa [Q] y [E] para bucear (vigila tu oxígeno 🫧)');
+    } else {
+      underWinterIce = false;
+      diveOffset = 0;
+      playerGroup.position.set(res.holeX + 5.5, 0.15, res.holeZ);
+      showToast('❄️ Has salido de nuevo sobre el hielo del embalse');
+    }
+    return;
+  }
+
+  if (nearInteractive.type === 'suck_icicle') {
+    stats.hearts = Math.min(6, stats.hearts + 1);
+    stats.love = Math.min(MAX_LOVE, stats.love + 6);
+    updateHUD();
+    playSfx('pickup');
+    showToast('🧊 ¡Chupaste un carámbano frío de invierno! (+1 ❤️ y +6 💘)');
+    return;
+  }
+
+  if (nearInteractive.type === 'bench' || nearInteractive.type === 'cafe_table') {
+    if (isSwimming) {
+      showToast('⚠️ No puedes sentarte mientras estás nadando');
+      return;
+    }
+    const withPartner = !!nearTarget;
+    sitDown(nearInteractive, false, withPartner);
+  } else if (nearInteractive.type === 'cinema_seat') {
+    if (stats.tickets <= 0) {
+      showToast('🎟️ Compra una entrada en taquilla primero');
+      return;
+    }
+    stats.tickets--;
+    updateHUD();
+    sitDown(nearInteractive, true, false);
+  } else if (nearInteractive.type === 'shop') {
+    openShopModal(nearInteractive);
+  }
+}
+
+function enterCar(car) {
+  if (isSwimming) {
+    showToast('⚠️ Sal del agua antes de subir a un coche');
+    return;
+  }
+  drivingCar = car;
+  drivingCar.speed = 0;
+  playerGroup.position.set(car.mesh.position.x, car.mesh.position.y + 0.4, car.mesh.position.z);
+  playerGroup.rotation.y = car.mesh.rotation.y;
+
+  if (nearTarget) {
+    passengerTarget = nearTarget;
+    passengerTarget.inCar = true;
+    showToast(`🚗 ${passengerTarget.name} [${getRoleLabel(passengerTarget.isBot, passengerTarget.customTag)}] subió contigo al coche`);
+  } else {
+    showToast('🚗 Al volante: [W] Acelerar, [S] Frenar/Reversa, [A/D] Girar, [C] Bajar');
+  }
+}
+
+function exitCar() {
+  if (!drivingCar) return;
+  if (Math.abs(drivingCar.speed) > 10) {
+    showToast('🛑 Reduce un poco la velocidad antes de bajar del coche');
+    return;
+  }
+  const cx = drivingCar.mesh.position.x;
+  const cz = drivingCar.mesh.position.z;
+  drivingCar.speed = 0;
+  drivingCar = null;
+  const safeSpot = findNearestSafeSpot(cx + 2.5, cz);
+  playerGroup.position.set(safeSpot.x, safeSpot.y, safeSpot.z);
+
+  if (passengerTarget) {
+    passengerTarget.inCar = false;
+    passengerTarget.group.position.set(cx - 2.4, safeSpot.y, cz);
+    passengerTarget = null;
+  }
+  showToast('🚶 Bajaste del coche');
+}
+
+function resetPlayerPose() {
+  if (!playerObj) return;
+  playerGroup.rotation.x = 0;
+  playerGroup.rotation.z = 0;
+  playerObj.leftLeg.rotation.x = 0;
+  playerObj.rightLeg.rotation.x = 0;
+  playerObj.leftLeg.position.set(-0.18, 0.52, 0);
+  playerObj.rightLeg.position.set(0.18, 0.52, 0);
+  playerObj.leftArm.rotation.set(0, 0, 0);
+  playerObj.rightArm.rotation.set(0, 0, 0);
+}
+
+function sitDown(anchor, isCinema, withPartner = false) {
+  isSitting = true;
+  sittingAnchor = anchor;
+  benchTimedMode = null;
+  benchTimerRemaining = 0;
+
+  playerGroup.position.set(anchor.seatX, anchor.y || 0.15, anchor.seatZ);
+  playerGroup.rotation.set(0, anchor.faceAngle, 0);
+
+  playerObj.leftLeg.rotation.x = -Math.PI / 2.2;
+  playerObj.rightLeg.rotation.x = -Math.PI / 2.2;
+  playerObj.leftLeg.position.set(-0.18, 0.62, 0.28);
+  playerObj.rightLeg.position.set(0.18, 0.62, 0.28);
+
+  if (withPartner && nearTarget) {
+    couplePartner = nearTarget;
+    couplePartner.group.position.set(anchor.seatX + 1.1, anchor.y || 0.15, anchor.seatZ);
+    couplePartner.group.rotation.set(0, anchor.faceAngle, 0);
+    stats.love = Math.min(MAX_LOVE, stats.love + 20);
+    updateHUD();
+    showToast(`☕ Sentado en pareja con ${couplePartner.name} (+20 💘)`);
+  }
+
+  if (isCinema) {
+    moviePlaying = true;
+    stats.love = Math.min(MAX_LOVE, stats.love + 35);
+    updateHUD();
+    showToast('🎬 ¡Viendo la película en pantalla gigante! (+35 💘)');
+  } else if (anchor.type === 'cafe_table') {
+    showToast(withPartner ? '☕ Disfrutando del café en pareja' : '☕ Disfrutando del café en solitario');
+  } else {
+    document.getElementById('bench-activity-panel').classList.remove('hidden');
+    document.getElementById('bench-workspace').classList.add('hidden');
+    activeBenchApp = null;
+    highlightBenchAppButton(null);
+    showToast('🪑 Te sentaste en la banqueta. Elige una actividad');
+  }
+}
+
+function standUp() {
+  isSitting = false;
+  moviePlaying = false;
+  benchTimedMode = null;
+  benchTimerRemaining = 0;
+  couplePartner = null;
+  renderMovieFrame(0);
+  stopRoamoxLoop();
+  activeBenchApp = null;
+  document.getElementById('bench-activity-panel').classList.add('hidden');
+
+  resetPlayerPose();
+
+  if (sittingAnchor) {
+    const safe = findNearestSafeSpot(sittingAnchor.seatX, sittingAnchor.seatZ + 1.2);
+    playerGroup.position.set(safe.x, safe.y, safe.z);
+  }
+  sittingAnchor = null;
+  showToast('🚶 Te has levantado');
+}
+
+function highlightBenchAppButton(app) {
+  ['sleep', 'code', 'tutor', 'roamox', 'guitar', 'read', 'meditate'].forEach(id => {
+    const el = document.getElementById(`btn-app-${id}`);
+    if (el) el.classList.toggle('active-app', id === app);
+  });
+}
+
+// ================= ACTIVIDADES DE BANQUETA =================
+function openBenchApp(app) {
+  stopRoamoxLoop();
+  benchTimedMode = null;
+  benchTimerRemaining = 0;
+  resetPlayerPose();
+  playerObj.leftLeg.rotation.x = -Math.PI / 2.2;
+  playerObj.rightLeg.rotation.x = -Math.PI / 2.2;
+  playerObj.leftLeg.position.set(-0.18, 0.62, 0.28);
+  playerObj.rightLeg.position.set(0.18, 0.62, 0.28);
+
+  activeBenchApp = app;
+  highlightBenchAppButton(app);
+  const ws = document.getElementById('bench-workspace');
+  ws.classList.remove('hidden');
+
+  if (app === 'sleep') {
+    ws.innerHTML = `
+      <p style="font-size:0.86rem; margin-bottom:10px;">😴 Dormirás <strong>30 segundos</strong> en la banqueta mientras ves a tu personaje dormido.</p>
+      <button id="sleep-start-btn" class="btn-main" style="padding:9px 22px; font-size:0.82rem;" onclick="startTimedBenchAction('sleep', 30)">💤 Empezar a dormir (30s)</button>
+      <div id="bench-timer-status" style="margin-top:10px; font-weight:800; color:#bae6fd; font-size:0.86rem;"></div>
+    `;
+  } else if (app === 'code') {
+    ws.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+        <span style="font-size:0.8rem; font-weight:700; color:#bae6fd;">💻 Hoja en blanco — Escribe tu propio código</span>
+        <button class="hud-btn" style="background:#059669;" onclick="submitRealWebsiteCode()">▶ Compilar y Enviar (+20€)</button>
+      </div>
+      <div class="code-split">
+        <textarea id="bench-code-editor" spellcheck="false" placeholder="Escribe aquí tu HTML / CSS / JS desde cero..." oninput="onCodeEditorInput()" onkeyup="onCodeEditorInput()"></textarea>
+        <iframe id="bench-code-preview" sandbox="allow-scripts allow-modals"></iframe>
+      </div>
+      <div class="tag-hints-bar" id="code-tag-hints">
+        <span style="font-size:0.74rem; color:#94a3b8;">Etiquetas con tus letras:</span>
+      </div>
+    `;
+    onCodeEditorInput();
+  } else if (app === 'tutor') {
+    renderTutorQuestion();
+  } else if (app === 'roamox') {
+    ws.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+        <span id="roamox-level-lbl" style="font-size:0.8rem; font-weight:800; color:#4ade80;">🎮 RoAmox Nivel 1 • [Espacio] o clic para saltar</span>
+        <span id="roamox-score-lbl" style="font-size:0.8rem; font-weight:800; color:#fde047;">Monedas: 0 | Récord: ${roamoxBestScore}</span>
+      </div>
+      <canvas id="roamox-canvas" width="740" height="190"></canvas>
+    `;
+    startRoamoxGame();
+  } else if (app === 'guitar') {
+    playerObj.rightArm.rotation.x = -0.35;
+    playerObj.leftArm.rotation.x = -0.35;
+    ws.innerHTML = `
+      <p style="font-size:0.86rem; margin-bottom:8px;">🎸 Toca acordes reales en la guitarra:</p>
+      <div class="chord-pad">
+        <button class="chord-btn" onclick="playGuitarChord('C')">Do (C)</button>
+        <button class="chord-btn" onclick="playGuitarChord('Am')">La menor (Am)</button>
+        <button class="chord-btn" onclick="playGuitarChord('F')">Fa (F)</button>
+        <button class="chord-btn" onclick="playGuitarChord('G')">Sol (G)</button>
+        <button class="chord-btn" onclick="playGuitarChord('Em')">Mi menor (Em)</button>
+      </div>
+    `;
+  } else if (app === 'read') {
+    renderBookReader();
+  } else if (app === 'meditate') {
+    ws.innerHTML = `
+      <p style="font-size:0.86rem; margin-bottom:10px;">🧘 Meditarás <strong>10 segundos</strong> mientras ves a tu personaje meditando en la banqueta.</p>
+      <button id="meditate-start-btn" class="btn-main" style="padding:9px 22px; font-size:0.82rem;" onclick="startTimedBenchAction('meditate', 10)">✨ Empezar meditación (10s)</button>
+      <div id="bench-timer-status" style="margin-top:10px; font-weight:800; color:#c4b5fd; font-size:0.86rem;"></div>
+    `;
+  }
+}
+
+function startTimedBenchAction(mode, seconds) {
+  benchTimedMode = mode;
+  benchTimerRemaining = seconds;
+  const btnId = mode === 'sleep' ? 'sleep-start-btn' : 'meditate-start-btn';
+  const btn = document.getElementById(btnId);
+  if (btn) btn.disabled = true;
+
+  if (mode === 'sleep') {
+    playerGroup.rotation.x = -Math.PI / 2.2;
+    playerGroup.position.y = (sittingAnchor ? sittingAnchor.y : 0.15) + 0.55;
+    showToast('😴 Te has quedado dormido durante 30 segundos...');
+  } else {
+    playerObj.leftArm.rotation.set(-0.6, 0, -0.4);
+    playerObj.rightArm.rotation.set(-0.6, 0, 0.4);
+    showToast('🧘 Has empezado a meditar durante 10 segundos...');
+  }
+  updateBenchTimerLabel();
+}
+
+function updateBenchTimerLabel() {
+  const lbl = document.getElementById('bench-timer-status');
+  if (!lbl || !benchTimedMode) return;
+  const secCeil = Math.ceil(benchTimerRemaining);
+  lbl.textContent = benchTimedMode === 'sleep'
+    ? `💤 Durmiendo en la banqueta... ${secCeil}s restantes`
+    : `🧘 Meditando en la banqueta... ${secCeil}s restantes`;
+}
+
+function finishTimedBenchAction(mode) {
+  benchTimedMode = null;
+  benchTimerRemaining = 0;
+  resetPlayerPose();
+  playerObj.leftLeg.rotation.x = -Math.PI / 2.2;
+  playerObj.rightLeg.rotation.x = -Math.PI / 2.2;
+  playerObj.leftLeg.position.set(-0.18, 0.62, 0.28);
+  playerObj.rightLeg.position.set(0.18, 0.62, 0.28);
+  if (sittingAnchor) playerGroup.position.y = sittingAnchor.y || 0.15;
+
+  if (mode === 'sleep') {
+    stats.hearts = Math.min(6, stats.hearts + 2);
+    stamina = 100;
+    worldHour = (worldHour + 3) % 24;
+    playSfx('love');
+    showToast('😴 ¡30 segundos de sueño completados! (+2 ❤️, resistencia 100% y +3h)');
+  } else if (mode === 'meditate') {
+    stats.hearts = Math.min(6, stats.hearts + 1);
+    stamina = 100;
+    stats.love = Math.min(MAX_LOVE, stats.love + 12);
+    playSfx('love');
+    showToast('🧘 ¡10 segundos de meditación completados! (+1 ❤️ y +12 💘)');
+  }
+  updateHUD();
+  if (activeBenchApp === mode) openBenchApp(mode);
+}
+
+// ================= PROGRAMACIÓN CON SUGERENCIA POR LETRAS =================
+const HTML_CSS_JS_TAGS = [
+  'html', 'head', 'body', 'div', 'section', 'article', 'header', 'footer',
+  'main', 'nav', 'aside', 'h1', 'h2', 'h3', 'p', 'span', 'a', 'button',
+  'input', 'form', 'label', 'ul', 'ol', 'li', 'img', 'table', 'tr', 'td',
+  'style', 'script', 'canvas', 'video', 'audio', 'strong', 'em', 'code'
+];
+
+function onCodeEditorInput() {
+  const editor = document.getElementById('bench-code-editor');
+  const frame = document.getElementById('bench-code-preview');
+  const hintsEl = document.getElementById('code-tag-hints');
+  if (!editor || !frame || !hintsEl) return;
+
+  frame.srcdoc = editor.value;
+  const text = editor.value.toLowerCase();
+  const matchWord = text.match(/[a-z]{1,8}$/);
+  const queryLetters = matchWord ? matchWord[0] : '';
+
+  const matchedTags = queryLetters
+    ? HTML_CSS_JS_TAGS.filter(tag => tag.includes(queryLetters)).slice(0, 8)
+    : HTML_CSS_JS_TAGS.slice(0, 6);
+
+  hintsEl.innerHTML = `<span style="font-size:0.74rem; color:#94a3b8;">Etiquetas (${queryLetters || 'base'}):</span>` +
+    matchedTags.map(tag => `<span class="tag-chip" onclick="insertTagSnippet('${tag}')">&lt;${tag}&gt;</span>`).join('');
+}
+
+function insertTagSnippet(tag) {
+  const editor = document.getElementById('bench-code-editor');
+  if (!editor) return;
+  const snippet = `<${tag}></${tag}>`;
+  const start = editor.selectionStart ?? editor.value.length;
+  const end = editor.selectionEnd ?? editor.value.length;
+  editor.value = editor.value.slice(0, start) + snippet + editor.value.slice(end);
+  editor.focus();
+  const cursorPos = start + tag.length + 2;
+  editor.setSelectionRange(cursorPos, cursorPos);
+  onCodeEditorInput();
+}
+
+function submitRealWebsiteCode() {
+  const editor = document.getElementById('bench-code-editor');
+  if (!editor) return;
+  const code = editor.value.trim();
+  const nowSec = performance.now() / 1000;
+
+  if (code.length < 18 || !/<[a-z]+/i.test(code)) {
+    showToast('⚠️ Escribe código real con etiquetas HTML (ej. <h1>Hola</h1><p>Texto</p>)');
+    return;
+  }
+  if (nowSec - lastCodeRewardTime < 15) {
+    showToast('⏳ Espera unos segundos para enviar otro proyecto de código');
+    return;
+  }
+
+  lastCodeRewardTime = nowSec;
+  stats.money += 20;
+  stats.love = Math.min(MAX_LOVE, stats.love + 10);
+  updateHUD();
+  playSfx('buy');
+  showToast('💻 ¡Código compilado y enviado! (+20€ y +10 💘)');
+}
+
+// ================= TUTOR EN / ES SIN REPETICIONES =================
+const TUTOR_BANK = [
+  { lang: '🇬🇧 Inglés', q: '¿Cómo se dice "Estoy aprendiendo código" en inglés?', correct: 'I am learning code', distractors: ['I sleep bench ten', 'Where is my hat'] },
+  { lang: '🇪🇸 Español', q: '¿Cuál es el pasado de "escribir" en primera persona (yo)?', correct: 'Escribí', distractors: ['Escribirás', 'Escribiendo'] },
+  { lang: '🇬🇧 Inglés', q: '¿Qué significa "Good morning, friend"?', correct: 'Buenos días, amigo', distractors: ['Buenas noches, coche', 'Tengo dos libros'] },
+  { lang: '🇪🇸 Español', q: 'Elige la palabra aguda con tilde:', correct: 'Canción', distractors: ['Arbol', 'Mesa'] },
+  { lang: '🇬🇧 Inglés', q: '¿Cómo preguntas "¿Cuánto cuesta esto?" en inglés?', correct: 'How much does this cost?', distractors: ['Where are you going?', 'I like green apples'] },
+  { lang: '🇪🇸 Español', q: '¿Qué significa "leer despacio"?', correct: 'Leer sin prisa', distractors: ['Cerrar la ventana', 'Correr muy lejos'] },
+  { lang: '🇬🇧 Inglés', q: 'Completa: "She ___ a red book."', correct: 'has', distractors: ['are', 'were'] },
+  { lang: '🇪🇸 Español', q: '¿Cuál es el antónimo de "barato"?', correct: 'Caro', distractors: ['Pequeño', 'Abierto'] }
+];
+
+let usedTutorIndices = new Set();
+let currentTutorQuestion = null;
+
+function pickNextUniqueTutorQuestion() {
+  if (usedTutorIndices.size >= TUTOR_BANK.length) usedTutorIndices.clear();
+  const available = [];
+  for (let i = 0; i < TUTOR_BANK.length; i++) {
+    if (!usedTutorIndices.has(i)) available.push(i);
+  }
+  const chosenIdx = available[Math.floor(Math.random() * available.length)];
+  usedTutorIndices.add(chosenIdx);
+
+  const raw = TUTOR_BANK[chosenIdx];
+  const pool = [raw.correct, ...raw.distractors];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  currentTutorQuestion = { lang: raw.lang, q: raw.q, correct: raw.correct, rects: pool };
+}
+
+function renderTutorQuestion() {
+  pickNextUniqueTutorQuestion();
+  const ws = document.getElementById('bench-workspace');
+  ws.innerHTML = `
+    <div style="font-size:0.8rem; font-weight:800; color:#38bdf8; margin-bottom:4px;">🎓 Tutor (${currentTutorQuestion.lang}) • Pregunta nueva (${usedTutorIndices.size}/${TUTOR_BANK.length})</div>
+    <p style="font-size:0.88rem; margin-bottom:10px;">${currentTutorQuestion.q}</p>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:8px;">
+      ${currentTutorQuestion.rects.map((ans, rIdx) => `
+        <button class="tutor-rect-option" onclick="checkTutorRect(${rIdx})">
+          <span style="color:#7dd3fc; margin-right:6px;">[${rIdx + 1}]</span>${ans}
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function checkTutorRect(rectIdx) {
+  if (!currentTutorQuestion) return;
+  if (currentTutorQuestion.rects[rectIdx] === currentTutorQuestion.correct) {
+    stats.love = Math.min(MAX_LOVE, stats.love + 18);
+    stats.money += 8;
+    updateHUD();
+    playSfx('pickup');
+    showToast(`🎓 ¡Correcto en el rectángulo #${rectIdx + 1}! (+18 💘 y +8€)`);
+    renderTutorQuestion();
+  } else {
+    showToast(`❌ En el rectángulo #${rectIdx + 1} no está la respuesta correcta`);
+  }
+}
+
+// ================= LECTOR DE LIBROS =================
+function renderBookReader() {
+  const ws = document.getElementById('bench-workspace');
+  if (stats.ownedBooks.length === 0) {
+    ws.innerHTML = `<p style="font-size:0.86rem;">📚 No tienes libros todavía. Ve a <strong>LIBRERÍA CENTRAL</strong> y compra libros grandes, pequeños, caros o baratos.</p>`;
+    return;
+  }
+  if (currentBookIndex >= stats.ownedBooks.length) currentBookIndex = 0;
+  const book = stats.ownedBooks[currentBookIndex];
+  if (currentBookPage >= book.pages.length) currentBookPage = 0;
+
+  ws.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+      <span style="font-size:0.8rem; font-weight:800; color:#fde047;">📖 ${book.title} (${book.specs})</span>
+      <div style="display:flex; gap:6px;">
+        <button class="hud-btn" onclick="switchOwnedBook(-1)">◀ Libro ant.</button>
+        <button class="hud-btn" onclick="switchOwnedBook(1)">Sig. libro ▶</button>
+      </div>
+    </div>
+    <div class="book-reader-box">${book.pages[currentBookPage]}</div>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:0.76rem; color:#cbd5e1;">Página ${currentBookPage + 1} de ${book.pages.length}</span>
+      <button class="hud-btn" style="background:#2563eb;" onclick="turnBookPage()">Pasar página (+6 💘)</button>
+    </div>
+  `;
+}
+
+function switchOwnedBook(dir) {
+  if (stats.ownedBooks.length === 0) return;
+  currentBookIndex = (currentBookIndex + dir + stats.ownedBooks.length) % stats.ownedBooks.length;
+  currentBookPage = 0;
+  renderBookReader();
+}
+
+function turnBookPage() {
+  if (stats.ownedBooks.length === 0) return;
+  const book = stats.ownedBooks[currentBookIndex];
+  currentBookPage = (currentBookPage + 1) % book.pages.length;
+  stats.love = Math.min(MAX_LOVE, stats.love + 6);
+  updateHUD();
+  playSfx('pickup');
+  showToast('📖 Leyendo la página del libro (+6 💘)');
+  renderBookReader();
+}
+
+// ================= ROAMOX =================
+let roamoxState = null;
+let roamoxBestScore = 0;
+
+function stopRoamoxLoop() {
+  if (roamoxAnimId) {
+    cancelAnimationFrame(roamoxAnimId);
+    roamoxAnimId = null;
+  }
+  roamoxState = null;
+}
+
+function roamoxJump() {
+  if (!roamoxState) return;
+  if (roamoxState.jumpsLeft > 0) {
+    roamoxState.vy = -10.8;
+    roamoxState.jumpsLeft--;
+  }
+}
+
+function startRoamoxGame() {
+  const canvas = document.getElementById('roamox-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  roamoxState = {
+    y: 130, vy: 0, jumpsLeft: 2,
+    obstacles: [{ x: 520, w: 26, h: 32, bob: 0 }, { x: 780, w: 30, h: 42, bob: 1.5 }],
+    coins: [{ x: 420, y: 95 }, { x: 650, y: 65 }, { x: 890, y: 90 }],
+    score: 0, level: 1, speed: 4.8
+  };
+
+  canvas.onclick = roamoxJump;
+
+  function loop() {
+    if (activeBenchApp !== 'roamox' || !roamoxState) return;
+    const st = roamoxState;
+    st.level = 1 + Math.floor(st.score / 5);
+    st.speed = 4.6 + (st.level - 1) * 0.85;
+
+    st.vy += 0.56;
+    st.y += st.vy;
+    if (st.y >= 130) { st.y = 130; st.vy = 0; st.jumpsLeft = 2; }
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = '#16a34a';
+    ctx.fillRect(0, 162, canvas.width, 28);
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(72, st.y, 26, 32);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(76, st.y - 16, 18, 16);
+
+    st.obstacles.forEach((ob, idx) => {
+      ob.x -= st.speed;
+      ob.bob += 0.08;
+      const yOffset = st.level >= 2 ? Math.sin(ob.bob) * 10 : 0;
+      const topY = 162 - ob.h + yOffset;
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(ob.x, topY, ob.w, ob.h);
+
+      if (72 < ob.x + ob.w && 98 > ob.x && st.y + 32 > topY) {
+        ob.x = canvas.width + 90 + idx * 180;
+        st.score = Math.max(0, st.score - 1);
+        const lbl = document.getElementById('roamox-score-lbl');
+        if (lbl) lbl.textContent = `Monedas: ${st.score} | Récord: ${roamoxBestScore}`;
+        showToast('🎮 RoAmox: ¡Choque con bloque! (-1 moneda)');
+      }
+      if (ob.x < -45) ob.x = canvas.width + 120 + Math.random() * 140;
+    });
+
+    st.coins.forEach((c, cIdx) => {
+      c.x -= st.speed;
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(c.x, c.y, 9, 0, Math.PI * 2); ctx.fill();
+
+      if (Math.hypot(85 - c.x, (st.y + 10) - c.y) < 25) {
+        st.score++;
+        if (st.score > roamoxBestScore) roamoxBestScore = st.score;
+        c.x = canvas.width + 110 + cIdx * 150 + Math.random() * 90;
+        c.y = 58 + Math.random() * 72;
+
+        const lvlLbl = document.getElementById('roamox-level-lbl');
+        if (lvlLbl) lvlLbl.textContent = `🎮 RoAmox Nivel ${st.level} • Doble salto disponible`;
+        const lbl = document.getElementById('roamox-score-lbl');
+        if (lbl) lbl.textContent = `Monedas: ${st.score} | Récord: ${roamoxBestScore}`;
+
+        if (st.score % 3 === 0) {
+          stats.money += 6;
+          stats.love = Math.min(MAX_LOVE, stats.love + 8);
+          updateHUD();
+          playSfx('pickup');
+          showToast(`🎮 ¡RoAmox Nivel ${st.level}! (+6€ y +8 💘)`);
+        }
+      }
+      if (c.x < -25) c.x = canvas.width + 120 + Math.random() * 140;
+    });
+
+    roamoxAnimId = requestAnimationFrame(loop);
+  }
+  roamoxAnimId = requestAnimationFrame(loop);
+}
+
+// ================= TIENDAS, CASA PROPIA, ESCUELA Y EVENTOS =================
+function openShopModal(shop) {
+  gameState = 'shop';
+  document.getElementById('shop-title').textContent = shop.shopName;
+  const itemsDiv = document.getElementById('shop-items');
+  itemsDiv.innerHTML = '';
+
+  let catalog = [];
+  if (shop.shopTheme === 'player_house') {
+    document.getElementById('shop-icon').textContent = '🏠';
+    document.getElementById('shop-sub').textContent = 'Tu Casa Propia en la Ciudad';
+    document.getElementById('shop-desc').textContent = 'Bienvenido a tu propia casa. Descansa en tu cama o haz trabajo remoto desde casa:';
+    catalog = [
+      { name: '🛏️ Dormir en tu cama (+3 ❤️, +15 💘 y resistencia 100%)', price: 0, action: () => { stats.hearts = Math.min(6, stats.hearts + 3); stats.love = Math.min(MAX_LOVE, stats.love + 15); stamina = 100; } },
+      { name: '💻 Proyecto desde casa (+30€)', price: 0, action: () => { stats.money += 30; } }
+    ];
+  } else if (shop.shopTheme === 'school') {
+    document.getElementById('shop-icon').textContent = '🏫';
+    document.getElementById('shop-sub').textContent = 'Escuela Central';
+    document.getElementById('shop-desc').textContent = 'Asiste a clase o realiza prácticas en la escuela:';
+    catalog = [
+      { name: '📘 Clase magistral (+18 💘 y +12€)', price: 0, action: () => { stats.love = Math.min(MAX_LOVE, stats.love + 18); stats.money += 12; } }
+    ];
+  } else if (shop.shopTheme === 'waterpark') {
+    document.getElementById('shop-icon').textContent = '🏊';
+    document.getElementById('shop-sub').textContent = 'Abierto en Verano';
+    document.getElementById('shop-desc').textContent = '¡El acuaparque está abierto este verano! Disfruta de los toboganes:';
+    catalog = [
+      { name: '🌊 Tobogán acuático de verano (+25 💘 y +1 ❤️)', price: 8, action: () => { stats.love = Math.min(MAX_LOVE, stats.love + 25); stats.hearts = Math.min(6, stats.hearts + 1); } }
+    ];
+  } else if (shop.shopTheme === 'halloween') {
+    document.getElementById('shop-icon').textContent = '🎃';
+    document.getElementById('shop-sub').textContent = 'Exhibición Especial de Otoño';
+    document.getElementById('shop-desc').textContent = 'Visita la exhibición de Halloween y resuelve el misterio otoñal:';
+    catalog = [
+      { name: '👻 Recorrido de Halloween (+22 💘 y +10€)', price: 0, action: () => { stats.love = Math.min(MAX_LOVE, stats.love + 22); stats.money += 10; } }
+    ];
+  } else if (shop.shopTheme === 'xmas') {
+    document.getElementById('shop-icon').textContent = '🎄';
+    document.getElementById('shop-sub').textContent = 'Centro Navideño de Invierno';
+    document.getElementById('shop-desc').textContent = '¡Bienvenido al Centro Navideño! Disfruta del ambiente invernal:';
+    catalog = [
+      { name: '🎁 Regalo navideño (+22 💘 y +1 ❤️)', price: 6, action: () => { stats.love = Math.min(MAX_LOVE, stats.love + 22); stats.hearts = Math.min(6, stats.hearts + 1); } }
+    ];
+  } else if (shop.shopTheme === 'hotel') {
+    document.getElementById('shop-icon').textContent = '🛎️';
+    document.getElementById('shop-sub').textContent = 'Recepción Principal';
+    document.getElementById('shop-desc').textContent = '¡Bienvenido al Grand Hotel! Puedes subir a la 2ª planta por la escalera de la derecha:';
+    catalog = [
+      { name: '🛏️ Descanso en Suite (+2 ❤️, +15 💘 y resistencia 100%)', price: 12, action: () => { stats.hearts = Math.min(6, stats.hearts + 2); stats.love = Math.min(MAX_LOVE, stats.love + 15); stamina = 100; } },
+      { name: '💼 Turno de Recepción (+25€)', price: 0, action: () => { stats.money += 25; } }
+    ];
+  } else if (shop.shopTheme === 'cafe') {
+    document.getElementById('shop-icon').textContent = '☕';
+    document.getElementById('shop-sub').textContent = 'Cafetería — Solo o en Pareja';
+    document.getElementById('shop-desc').textContent = 'Pide algo en la barra para recargar energías:';
+    catalog = [
+      { name: '☕ Café Expreso Doble (+Velocidad, resistencia 100% y +1 ❤️)', price: 5, action: () => { stats.speedBoost = 10; stamina = 100; stats.hearts = Math.min(6, stats.hearts + 1); } }
+    ];
+  } else if (shop.shopTheme === 'florist') {
+    document.getElementById('shop-icon').textContent = '🌹';
+    document.getElementById('shop-sub').textContent = 'Floristería Artesanal';
+    document.getElementById('shop-desc').textContent = 'Elige una flor recién cortada:';
+    catalog = [
+      { name: '🌹 Rosa Roja Fresca (+1 🌹)', price: 10, action: () => { stats.roses += 1; } },
+      { name: '💐 Ramo Especial (+3 🌹)', price: 25, action: () => { stats.roses += 3; } }
+    ];
+  } else if (shop.shopTheme === 'bookstore') {
+    document.getElementById('shop-icon').textContent = '📚';
+    document.getElementById('shop-sub').textContent = 'Librería Central';
+    document.getElementById('shop-desc').textContent = 'Elige un libro según su tamaño y precio:';
+    catalog = BOOK_CATALOG.map(bk => ({
+      name: `📖 "${bk.title}" [${bk.specs}]`,
+      price: bk.price,
+      action: () => { stats.ownedBooks.push({ ...bk }); }
+    }));
+  } else if (shop.shopTheme === 'cinema') {
+    document.getElementById('shop-icon').textContent = '🎟️';
+    document.getElementById('shop-sub').textContent = 'Taquilla Cine Estrella';
+    document.getElementById('shop-desc').textContent = 'Compra tu entrada y ve a las butacas:';
+    catalog = [
+      { name: '🎟️ Entrada Sala Principal (+1 🎟️)', price: 10, action: () => { stats.tickets += 1; } }
+    ];
+  }
+
+  catalog.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.disabled = stats.money < item.price;
+    btn.innerHTML = `<span>${item.name}</span><span class="option-tag">${item.price === 0 ? 'GRATIS' : item.price + '€'}</span>`;
+    btn.onclick = () => {
+      if (stats.money >= item.price) {
+        stats.money -= item.price;
+        item.action();
+        playSfx('buy');
+        updateHUD();
+        showToast(`✅ ${item.name}`);
+        openShopModal(shop);
+      }
+    };
+    itemsDiv.appendChild(btn);
+  });
+
+  document.getElementById('shop-overlay').classList.remove('hidden');
+}
+
+function closeShopModal() {
+  document.getElementById('shop-overlay').classList.add('hidden');
+  gameState = 'playing';
+}
+
+// ================= TELÉFONO MÓVIL =================
+function togglePhone() {
+  if (gameState !== 'playing') return;
+  phoneOpen = !phoneOpen;
+  document.getElementById('phone-overlay').classList.toggle('hidden', !phoneOpen);
+  if (phoneOpen) renderPhoneContent();
+}
+
+function switchPhoneTab(tab) {
+  currentPhoneTab = tab;
+  ['bag', 'chat', 'gps'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+  });
+  renderPhoneContent();
+}
+
+function renderPhoneContent() {
+  const box = document.getElementById('phone-content');
+  if (currentPhoneTab === 'bag') {
+    const bookNames = stats.ownedBooks.length
+      ? stats.ownedBooks.map(b => `${b.title} (${b.specs})`).join(', ')
+      : 'Ninguno';
+    box.innerHTML = `
+      <div class="phone-card">
+        <h4>💳 Cartera Digital</h4>
+        <p>Apodo: <strong>${playerNick} [Jugador]</strong></p>
+        <p>Saldo disponible: <strong>${stats.money}€</strong></p>
+        <button class="phone-action-btn" onclick="earnQuickMoney()">💼 Trabajar desde el móvil (+15€)</button>
+      </div>
+      <div class="phone-card">
+        <h4>🎒 Tus Objetos</h4>
+        <p>🍒 Cerezas: <strong>${stats.cherries}</strong></p>
+        <p>🌹 Rosas: <strong>${stats.roses}</strong></p>
+        <p>🎟️ Entradas: <strong>${stats.tickets}</strong></p>
+        <p>📚 Libros (${stats.ownedBooks.length}): <strong>${bookNames}</strong></p>
+      </div>
+    `;
+  } else if (currentPhoneTab === 'chat') {
+    const metList = targets.filter(t => t.conquered);
+    box.innerHTML = metList.length === 0
+      ? `<div class="phone-card"><h4>💬 Sin chats activos</h4><p>Habla con personajes, familias o jugadores en el mundo.</p></div>`
+      : metList.map(t => `<div class="phone-card"><h4>${t.avatar} ${t.name} [${getRoleLabel(t.isBot, t.customTag)}]</h4><p>"¡Qué buen momento pasamos hoy!"</p></div>`).join('');
+  } else if (currentPhoneTab === 'gps') {
+    box.innerHTML = `
+      <div class="phone-card">
+        <h4>🗺️ Taxi Rápido (5€)</h4>
+        <button class="phone-action-btn" onclick="taxiTo(${PLAYER_HOUSE_X}, ${PLAYER_HOUSE_Z + 9})">🏠 Tu Casa Propia</button>
+        <button class="phone-action-btn" onclick="taxiTo(24, -17)">🏨 Grand Hotel (2ª Planta con Barandillas)</button>
+        <button class="phone-action-btn" onclick="taxiTo(-24, -17)">☕ Café La Esquina</button>
+        <button class="phone-action-btn" onclick="taxiTo(56, -17)">🏫 Escuela Central</button>
+        <button class="phone-action-btn" onclick="taxiTo(-105, 82)">🏚️ Pueblo Abandonado</button>
+        <button class="phone-action-btn" onclick="taxiTo(-345, -260)">💧 Gran Embalse (Ciudad Sumergida)</button>
+        <button class="phone-action-btn" onclick="taxiTo(95, -230)">⛰️ Cima Montaña Alta</button>
+        <button class="phone-action-btn" onclick="taxiTo(-136, -136)">🌀 Portal del Bosque</button>
+      </div>
+    `;
+  }
+}
+
+function earnQuickMoney() {
+  stats.money += 15;
+  playSfx('buy');
+  updateHUD();
+  renderPhoneContent();
+  showToast('💶 +15€ recibidos en tu cuenta');
+}
+
+function taxiTo(tx, tz) {
+  if (stats.money < 5) {
+    showToast('❌ No tienes suficiente saldo (5€)');
+    return;
+  }
+  if (drivingCar) exitCar();
+  if (isSitting) standUp();
+  if (inLoveForest) {
+    inLoveForest = false;
+    removeForestExitPortal();
+  }
+  underWinterIce = false;
+  diveOffset = 0;
+  playerVy = 0;
+  oxygen = 100;
+  portalCooldown = 1.5;
+  stats.money -= 5;
+  const safe = findNearestSafeSpot(tx, tz);
+  playerGroup.position.set(safe.x, safe.y, safe.z);
+  updateHUD();
+  togglePhone();
+  showToast('🚕 Has llegado a tu destino');
+}
+
+// ================= CÁMARA, CICLO DÍA/NOCHE Y DERRETIMIENTO EN PRIMAVERA =================
+function setupMouseControls() {
+  const dom = renderer.domElement;
+  dom.addEventListener('mousedown', e => {
+    if (gameState !== 'playing') return;
+    isDraggingMouse = true;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+  });
+
+  window.addEventListener('mousemove', e => {
+    if (!isDraggingMouse || gameState !== 'playing') return;
+    const dx = e.clientX - lastMouseX;
+    const dy = e.clientY - lastMouseY;
+    camYaw -= dx * 0.0065;
+    camPitch = Math.max(0.18, Math.min(1.25, camPitch + dy * 0.0055));
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+  });
+
+  window.addEventListener('mouseup', () => { isDraggingMouse = false; });
+  dom.addEventListener('wheel', e => {
+    if (gameState !== 'playing') return;
+    camDist = Math.max(5.5, Math.min(34, camDist + e.deltaY * 0.015));
+  }, { passive: true });
+}
+
+function updateDayNightCycle(dt) {
+  worldHour = (worldHour + dt * 0.16) % 24;
+  const h = Math.floor(worldHour);
+  const m = Math.floor((worldHour - h) * 60);
+  const timeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  document.getElementById('phone-clock').textContent = timeStr;
+
+  if (selectedSeason === 'spring' && springIceMeltProgress < 1) {
+    springIceMeltProgress = Math.min(1, springIceMeltProgress + dt * 0.025);
+    riverIceMeshes.forEach(ice => {
+      const s = Math.max(0.01, 1 - springIceMeltProgress);
+      ice.scale.x = s;
+      ice.scale.z = s;
+      if (springIceMeltProgress >= 1) ice.visible = false;
+    });
+  }
+
+  if (inLoveForest) {
+    scene.background.lerp(new THREE.Color(0x4a044e), 0.12);
+    scene.fog.color.copy(scene.background);
+    document.getElementById('hud-time').textContent = `💘 Bosque del Amor • ${timeStr}`;
+    return;
+  }
+
+  const sMeta = SEASON_META[selectedSeason];
+  const sunAngle = ((worldHour - 6) / 24) * Math.PI * 2;
+  const sunHeight = Math.sin(sunAngle);
+  sunLight.position.set(Math.cos(sunAngle) * 110, Math.max(12, sunHeight * 110), 50);
+
+  const skyColor = new THREE.Color();
+  let phaseLabel = "☀️ Día";
+  const isNight = sunHeight < -0.05;
+
+  if (sunHeight > 0.25) {
+    skyColor.setHex(sMeta.skyHex);
+    sunLight.color.setHex(0xfffbeb);
+    sunLight.intensity = 1.15;
+    hemiLight.intensity = 1.05;
+    phaseLabel = "☀️ Día";
+  } else if (sunHeight >= -0.15) {
+    skyColor.setHex(0xfb923c);
+    sunLight.color.setHex(0xfdba74);
+    sunLight.intensity = 0.85;
+    hemiLight.intensity = 0.72;
+    phaseLabel = worldHour < 12 ? "🌅 Amanecer" : "🌇 Atardecer";
+  } else {
+    skyColor.setHex(0x0b1024);
+    sunLight.color.setHex(0x93c5fd);
+    sunLight.intensity = 0.34;
+    hemiLight.intensity = 0.45;
+    phaseLabel = "🌙 Noche";
+  }
+
+  scene.background.lerp(skyColor, 0.05);
+  scene.fog.color.copy(scene.background);
+
+  streetLampBulbs.forEach(mat => mat.color.setHex(isNight ? 0xfef08a : 0x94a3b8));
+  streetLampLights.forEach(l => l.intensity = isNight ? 1.15 : 0);
+  windowMaterials.forEach(w => w.emissiveIntensity = isNight ? 0.55 : 0.1);
+
+  const meltNote = selectedSeason === 'spring' ? ` • Hielo ${Math.round(springIceMeltProgress * 100)}% derretido` : '';
+  document.getElementById('hud-time').textContent = `${phaseLabel} • ${timeStr}${meltNote}`;
+}
+
+function advanceTimeOfDay() {
+  worldHour = (worldHour + 4) % 24;
+  showToast('🌓 Hora del día adelantada');
+}
+
+// ================= FÍSICA DEL JUGADOR, COCHES Y COLISIONES ESTRICTAS =================
+function selectGender(g) {
+  selectedGender = g;
+  document.getElementById('select-man').classList.toggle('selected', g === 'man');
+  document.getElementById('select-woman').classList.toggle('selected', g === 'woman');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.opacity = '0'; }, 2900);
+}
+
+function startGame() {
+  playerNick = sanitizeRealPlayerNick(document.getElementById('player-nick-input').value);
+  document.getElementById('hud-nick').textContent = `👤 ${playerNick} [Jugador]`;
+
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('compass-pill').classList.remove('hidden');
+
+  initThree();
+  spawnWorldActors();
+  startMusic();
+
+  if (socialChannel) {
+    socialChannel.postMessage({ type: 'player_join', nick: playerNick, gender: selectedGender });
+  }
+
+  gameState = 'playing';
+  updateHUD();
+  animate();
+}
+
+function updateHUD() {
+  document.getElementById('hud-hearts').textContent = stats.hearts;
+  document.getElementById('hud-money').textContent = stats.money + '€';
+  document.getElementById('hud-cherries').textContent = stats.cherries;
+  document.getElementById('hud-roses').textContent = stats.roses;
+  document.getElementById('hud-tickets').textContent = stats.tickets;
+  document.getElementById('hud-books').textContent = stats.ownedBooks.length;
+  document.getElementById('stamina-bar').style.width = `${Math.max(0, Math.min(100, stamina))}%`;
+  document.getElementById('oxygen-bar').style.width = `${Math.max(0, Math.min(100, oxygen))}%`;
+  const pct = Math.min(100, (stats.love / MAX_LOVE) * 100);
+  document.getElementById('love-bar').style.width = pct + '%';
+  document.getElementById('hud-love-pct').textContent = `${stats.love}/${MAX_LOVE}`;
+}
+
+function checkCollision(nx, nz, currentY = 0.15, entityRadius = PLAYER_RADIUS, isVehicle = false) {
+  if (Math.abs(nx) > WORLD_LIMIT - entityRadius || Math.abs(nz) > WORLD_LIMIT - entityRadius) return true;
+
+  if (inLoveForest) {
+    return Math.hypot(nx - LOVE_FOREST_X, nz - LOVE_FOREST_Z) > LOVE_FOREST_RADIUS - 4.5 - entityRadius;
+  }
+
+  // Lógica física: los coches no pueden entrar en los embalses profundos ni cruzar el mar
+  if (isVehicle) {
+    if (nz > 316) return true;
+    for (const res of reservoirs) {
+      if (Math.hypot(nx - res.x, nz - res.z) < res.r - 4) return true;
+    }
+  }
+
+  // En invierno, bajo el hielo, no se puede atravesar el borde de la fosa del embalse
+  if (selectedSeason === 'winter' && underWinterIce) {
+    let insideAnyRes = false;
+    for (const res of reservoirs) {
+      if (Math.hypot(nx - res.x, nz - res.z) < res.r - 38) insideAnyRes = true;
+    }
+    if (!insideAnyRes) return true;
+  }
+
+  // Comprobación volumétrica con altura del personaje (cuerpo de Y a Y + 1.8m)
+  const bodyBottom = currentY + 0.18;
+  const bodyTop = currentY + 1.85;
+
+  for (const b of boxColliders) {
+    if (bodyBottom < b.maxY && bodyTop > b.minY) {
+      const closestX = Math.max(b.minX, Math.min(nx, b.maxX));
+      const closestZ = Math.max(b.minZ, Math.min(nz, b.maxZ));
+      const distSq = (nx - closestX) * (nx - closestX) + (nz - closestZ) * (nz - closestZ);
+      if (distSq < entityRadius * entityRadius) return true;
+    }
+  }
+
+  for (const c of circleColliders) {
+    if (bodyBottom < c.maxY && bodyTop > c.minY) {
+      const d = Math.hypot(nx - c.x, nz - c.z);
+      if (d < c.r + entityRadius) return true;
+    }
+  }
+
+  return false;
+}
+
+function moveEntityWithStrictPhysics(entityPos, moveX, moveZ, currentY, radius, isVehicle = false) {
+  let hit = false;
+  const nextX = entityPos.x + moveX;
+  if (!checkCollision(nextX, entityPos.z, currentY, radius, isVehicle)) {
+    entityPos.x = nextX;
+  } else {
+    hit = true;
+  }
+  const nextZ = entityPos.z + moveZ;
+  if (!checkCollision(entityPos.x, nextZ, currentY, radius, isVehicle)) {
+    entityPos.z = nextZ;
+  } else {
+    hit = true;
+  }
+  return hit;
+}
+
+function computeGroundHeight(x, z) {
+  if (inLoveForest) return 0.15;
+
+  let targetY = (Math.abs(x) < 88 && Math.abs(z) < 88) ? 0.15 : 0.0;
+
+  for (const m of mountainPeaks) {
+    const d = Math.hypot(x - m.x, z - m.z);
+    if (d < m.baseR) {
+      if (d <= m.peakR) {
+        targetY = Math.max(targetY, m.height + 0.12);
+      } else {
+        const t = 1 - (d - m.peakR) / (m.baseR - m.peakR);
+        targetY = Math.max(targetY, t * (m.height + 0.12));
+      }
+    }
+  }
+
+  for (const res of reservoirs) {
+    const d = Math.hypot(x - res.x, z - res.z);
+    if (d < res.r) {
+      if (selectedSeason === 'winter' && !underWinterIce) {
+        return 0.15;
+      }
+      const innerR = res.r - 36;
+      if (d <= innerR) {
+        return res.floorY;
+      } else {
+        const slopeT = (d - innerR) / 36;
+        return res.floorY * (1 - slopeT);
+      }
+    }
+  }
+
+  // Escalera interior del Grand Hotel
+  if (x > 26.6 && x < 30.4 && z < -24.0 && z > -31.8) {
+    const progress = Math.min(1, Math.max(0, (-24.2 - z) / 7.2));
+    targetY = Math.max(targetY, 0.15 + progress * 4.2);
+  }
+
+  for (const plat of floorPlatforms) {
+    if (x > plat.minX && x < plat.maxX && z > plat.minZ && z < plat.maxZ) {
+      targetY = Math.max(targetY, plat.floorY);
+    }
+  }
+
+  return targetY;
+}
+
+function getActiveReservoirAt(x, z) {
+  for (const res of reservoirs) {
+    if (Math.hypot(x - res.x, z - res.z) < res.r) return res;
+  }
+  return null;
+}
+
+function getActiveInteriorZone(x, z) {
+  if (inLoveForest) return null;
+  for (const zone of interiorZones) {
+    if (x >= zone.minX && x <= zone.maxX && z >= zone.minZ && z <= zone.maxZ) {
+      return zone;
+    }
+  }
+  return null;
+}
+
+function updateDistrict(x, z, y) {
+  if (inLoveForest) {
+    document.getElementById('hud-district').textContent = '💘 Gran Bosque del Amor';
+    return;
+  }
+
+  const res = getActiveReservoirAt(x, z);
+  if (res) {
+    if (isSwimming) {
+      document.getElementById('hud-district').textContent = `🏊 Buceando en Embalse (${Math.round(y)}m) • Oxígeno ${Math.round(oxygen)}% [Q/E]`;
+    } else if (selectedSeason === 'summer') {
+      document.getElementById('hud-district').textContent = `🏜️ Ciudad Sumergida al descubierto por sequía de verano`;
+    } else {
+      document.getElementById('hud-district').textContent = `❄️ Embalse helado • Busca el agujero en el hielo [C]`;
+    }
+    return;
+  }
+
+  if (y > 4.6) {
+    document.getElementById('hud-district').textContent = `⛰️ Escalando Montaña (${Math.round(y)}m de altura)`;
+    return;
+  }
+
+  const floorLabel = y > 2.5 ? ' • Planta 2 (Con Barandillas)' : ' • Planta 1';
+  let label = `📍 Gran Avenida${floorLabel}`;
+  if (drivingCar) label = `🚗 Conduciendo vehículo`;
+  else if (isSitting) label = `🪑 Sentado`;
+  else if (Math.hypot(x - PLAYER_HOUSE_X, z - PLAYER_HOUSE_Z) < 12) label = `🏠 Tu Casa Propia`;
+  else if (z > 315) label = `🌊 Mar / Costa`;
+  else if (Math.hypot(x - (-105), z - 95) < 34) label = `🏚️ Pueblo Abandonado`;
+  else if (Math.hypot(x - ENTRY_PORTAL_X, z - ENTRY_PORTAL_Z) < 12) label = `🌀 Portal al Bosque del Amor`;
+  else if (x > 46 && x < 66 && z > -35 && z < -17) label = `🏫 Escuela Central`;
+  else if (x > -32 && x < -16 && z > -33 && z < -19) label = `☕ Café La Esquina${floorLabel}`;
+  else if (x > 16 && x < 32 && z > -33 && z < -19) label = `🛎️ Grand Hotel${floorLabel}`;
+  else if (x > -32 && x < -16 && z > 19 && z < 33) label = `🌹 Floristería El Jardín${floorLabel}`;
+  else if (x > 16.5 && x < 31.5 && z > 19 && z < 33) label = `📚 Librería Central${floorLabel}`;
+  else if (x > 1 && x < 15 && z > 18.5 && z < 33.5) label = `🎬 Cine Estrella${floorLabel}`;
+  else if (Math.abs(x) > 88 || Math.abs(z) > 88) label = "🌲 Bosques, Ríos, Embalses y Montañas";
+  document.getElementById('hud-district').textContent = label;
+}
+
+function triggerJump() {
+  if (gameState !== 'playing' || drivingCar || isSitting || isSwimming) return;
+  if (isGrounded && stamina >= 12) {
+    playerVy = 8.4;
+    isGrounded = false;
+    stamina = Math.max(0, stamina - 12);
+    updateHUD();
+  }
+}
+
+function triggerInteraction() {
+  if (gameState !== 'playing') return;
+  if (nearTarget) {
+    openDialog(nearTarget);
+  } else {
+    triggerJump();
+  }
+}
+
+function openDialog(person) {
+  gameState = 'dialog';
+  activeTarget = person;
+  document.getElementById('interact-prompt').classList.add('hidden');
+
+  const roleText = getRoleLabel(person.isBot, person.customTag);
+  document.getElementById('dlg-avatar').textContent = person.avatar;
+  document.getElementById('dlg-name').textContent = person.name;
+  document.getElementById('dlg-role').textContent = `[${roleText}] • ${person.role}`;
+  document.getElementById('dlg-speech').textContent = `"${person.greeting}"`;
+
+  const opts = document.getElementById('dlg-options');
+  opts.innerHTML = '';
+
+  person.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    let ok = true;
+    let tagText = `+${opt.love} 💘`;
+    if (opt.req === 'cherry') { ok = stats.cherries > 0; tagText = `1 🍒 (+${opt.love})`; }
+    else if (opt.req === 'rose') { ok = stats.roses > 0; tagText = `1 🌹 (+${opt.love})`; }
+    else if (opt.req === 'ticket') { ok = stats.tickets > 0; tagText = `1 🎟️ (+${opt.love})`; }
+
+    btn.disabled = !ok;
+    btn.innerHTML = `<span>${opt.text}</span><span class="option-tag">${tagText}</span>`;
+    btn.onclick = () => {
+      if (opt.req === 'ride') {
+        passengerTarget = person;
+        person.inCar = true;
+        showToast(`🚗 ${person.name} [${roleText}] te acompañará al coche`);
+      }
+      selectOption(opt);
+    };
+    opts.appendChild(btn);
+  });
+
+  document.getElementById('dialog-overlay').classList.remove('hidden');
+}
+
+function selectOption(opt) {
+  if (opt.req === 'cherry') stats.cherries--;
+  if (opt.req === 'rose') stats.roses--;
+  if (opt.req === 'ticket') stats.tickets--;
+
+  stats.love = Math.min(MAX_LOVE, stats.love + opt.love);
+  stats.dates++;
+  activeTarget.conquered = true;
+
+  playSfx('love');
+  document.getElementById('dlg-speech').textContent = `"${opt.reply}"`;
+  document.getElementById('dlg-options').innerHTML = '';
+
+  const doneBtn = document.createElement('button');
+  doneBtn.className = 'btn-main';
+  doneBtn.style.width = '100%';
+  doneBtn.style.marginTop = '8px';
+  doneBtn.textContent = 'Continuar aventura ✨';
+  doneBtn.onclick = () => {
+    document.getElementById('dialog-overlay').classList.add('hidden');
+    gameState = 'playing';
+    updateHUD();
+    if (stats.love >= MAX_LOVE) endGame(true);
+  };
+  document.getElementById('dlg-options').appendChild(doneBtn);
+  updateHUD();
+}
+
+function endGame(won) {
+  gameState = 'ended';
+  stopRoamoxLoop();
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('compass-pill').classList.add('hidden');
+  document.getElementById('speedometer-pill').classList.add('hidden');
+  document.getElementById('interact-prompt').classList.add('hidden');
+  document.getElementById('object-prompt').classList.add('hidden');
+  document.getElementById('exit-portal-btn').classList.add('hidden');
+  document.getElementById('bench-activity-panel').classList.add('hidden');
+  document.getElementById('phone-overlay').classList.add('hidden');
+
+  document.getElementById('end-title').textContent = won ? '¡Cherry Cherry Lady! 💘' : 'Fin del viaje';
+  document.getElementById('end-desc').textContent = 'Has recorrido las montañas, las ciudades sumergidas en los embalses, el mar y el Bosque del Amor.';
+  document.getElementById('final-cherries').textContent = stats.cherries;
+  document.getElementById('final-dates').textContent = stats.dates;
+  document.getElementById('final-money').textContent = stats.money + '€';
+  document.getElementById('end-screen').classList.remove('hidden');
+}
+
+// ================= BUCLE PRINCIPAL CON FÍSICA REALISTA =================
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const time = clock.getElapsedTime();
+
+  if (portalCooldown > 0) portalCooldown = Math.max(0, portalCooldown - dt);
+
+  if (gameState === 'playing') {
+    updateDayNightCycle(dt);
+    renderMovieFrame(time);
+
+    if (benchTimedMode && benchTimerRemaining > 0) {
+      benchTimerRemaining = Math.max(0, benchTimerRemaining - dt);
+      if (benchTimedMode === 'sleep') {
+        playerGroup.position.y = (sittingAnchor ? sittingAnchor.y : 0.15) + 0.55 + Math.sin(time * 2.2) * 0.03;
+      } else if (benchTimedMode === 'meditate') {
+        playerGroup.position.y = (sittingAnchor ? sittingAnchor.y : 0.15) + 0.08 + Math.sin(time * 3.0) * 0.05;
+      }
+      updateBenchTimerLabel();
+      if (benchTimerRemaining <= 0) finishTimedBenchAction(benchTimedMode);
+    }
+
+    if (fountainWater) fountainWater.position.y = 0.65 + Math.sin(time * 4) * 0.03;
+    if (entryPortalRing) entryPortalRing.rotation.z += dt * 1.4;
+
+    forestHeartPickups.forEach(hp => {
+      if (!hp.active) return;
+      hp.mesh.rotation.y += dt * 2.2;
+      hp.mesh.position.y = 1.1 + Math.sin(time * 3 + hp.mesh.position.x) * 0.16;
+      if (playerGroup.position.distanceTo(hp.mesh.position) < 2.2) {
+        hp.active = false;
+        hp.mesh.visible = false;
+        stats.love = Math.min(MAX_LOVE, stats.love + 15);
+        playSfx('love');
+        updateHUD();
+        showToast('💖 ¡Corazón del bosque encontrado! (+15 💘)');
+        if (stats.love >= MAX_LOVE) endGame(true);
+      }
+    });
+
+    document.getElementById('exit-portal-btn').classList.toggle('hidden', !inLoveForest);
+
+    if (Math.hypot(playerGroup.position.x - lastPickupPos.x, playerGroup.position.z - lastPickupPos.z) > 6.0) {
+      hasMovedSincePickup = true;
+    }
+
+    let forward = 0, right = 0;
+    if (keys['KeyW'] || keys['ArrowUp']) forward += 1;
+    if (keys['KeyS'] || keys['ArrowDown']) forward -= 1;
+    if (keys['KeyD'] || keys['ArrowRight']) right += 1;
+    if (keys['KeyA'] || keys['ArrowLeft']) right -= 1;
+
+    const speedoEl = document.getElementById('speedometer-pill');
+
+    if (drivingCar) {
+      speedoEl.classList.remove('hidden');
+
+      // FÍSICA DE CONDUCCIÓN REALISTA: aceleración, frenada, rozamiento aerodinámico, giro dependiente de velocidad y rebote por colisión
+      const maxForwardSpeed = 28.0;
+      const maxReverseSpeed = -10.5;
+      const engineAccel = 19.0;
+      const brakeDecel = 34.0;
+      const rollingDrag = 5.5;
+
+      if (forward > 0) {
+        drivingCar.speed = Math.min(maxForwardSpeed, drivingCar.speed + engineAccel * dt);
+      } else if (forward < 0) {
+        if (drivingCar.speed > 0.5) {
+          drivingCar.speed = Math.max(0, drivingCar.speed - brakeDecel * dt);
+        } else {
+          drivingCar.speed = Math.max(maxReverseSpeed, drivingCar.speed - (engineAccel * 0.65) * dt);
+        }
+      } else {
+        // Desaceleración natural por rozamiento
+        if (Math.abs(drivingCar.speed) < 0.25) drivingCar.speed = 0;
+        else drivingCar.speed -= Math.sign(drivingCar.speed) * rollingDrag * dt;
+      }
+
+      // Giro físico: el vehículo solo gira si tiene desplazamiento real
+      const speedFactor = Math.min(1, Math.abs(drivingCar.speed) / 5.5);
+      const steerDir = drivingCar.speed >= -0.1 ? 1 : -1;
+      if (right !== 0 && speedFactor > 0.05) {
+        drivingCar.mesh.rotation.y -= right * 2.15 * speedFactor * steerDir * dt;
+      }
+
+      // Rotación visual de las 4 ruedas según la velocidad lineal
+      if (drivingCar.wheels) {
+        drivingCar.wheels.forEach(w => { w.rotation.x += (drivingCar.speed * dt) / 0.38; });
+      }
+
+      const dirX = Math.sin(drivingCar.mesh.rotation.y);
+      const dirZ = Math.cos(drivingCar.mesh.rotation.y);
+
+      const collided = moveEntityWithStrictPhysics(
+        drivingCar.mesh.position,
+        dirX * drivingCar.speed * dt,
+        dirZ * drivingCar.speed * dt,
+        drivingCar.mesh.position.y,
+        CAR_RADIUS,
+        true
+      );
+
+      if (collided && Math.abs(drivingCar.speed) > 2.5) {
+        playSfx('crash');
+        drivingCar.speed = -drivingCar.speed * 0.32; // Rebote elástico amortiguado
+      }
+
+      const carGroundY = computeGroundHeight(drivingCar.mesh.position.x, drivingCar.mesh.position.z) + 0.02;
+      drivingCar.mesh.position.y += (carGroundY - drivingCar.mesh.position.y) * 0.3;
+
+      playerGroup.position.set(drivingCar.mesh.position.x, drivingCar.mesh.position.y + 0.4, drivingCar.mesh.position.z);
+      playerGroup.rotation.y = drivingCar.mesh.rotation.y;
+
+      if (passengerTarget) {
+        passengerTarget.group.position.set(drivingCar.mesh.position.x + 0.45, drivingCar.mesh.position.y + 0.4, drivingCar.mesh.position.z);
+        passengerTarget.group.rotation.y = drivingCar.mesh.rotation.y;
+      }
+
+      const kmh = Math.round(Math.abs(drivingCar.speed) * 4.2);
+      const gear = drivingCar.speed > 0.3 ? 'D' : (drivingCar.speed < -0.3 ? 'R' : 'P');
+      speedoEl.textContent = `🚗 ${kmh} km/h • Marcha ${gear}`;
+    } else {
+      speedoEl.classList.add('hidden');
+    }
+
+    if (!drivingCar && !isSitting) {
+      if (stats.speedBoost > 0) stats.speedBoost -= dt;
+
+      const wantsSprint = (keys['ShiftLeft'] || keys['ShiftRight']) && (forward !== 0 || right !== 0) && stamina > 2 && !isSwimming;
+      if (wantsSprint) {
+        stamina = Math.max(0, stamina - 22 * dt);
+      } else {
+        stamina = Math.min(100, stamina + 15 * dt);
+      }
+
+      const baseSpeed = isSwimming ? 6.2 : (wantsSprint ? 13.6 : 9.0);
+      const speed = baseSpeed + (stats.speedBoost > 0 ? 3.5 : 0);
+
+      if (forward !== 0 || right !== 0) {
+        const len = Math.hypot(forward, right);
+        forward /= len; right /= len;
+
+        const fwdX = -Math.sin(camYaw);
+        const fwdZ = -Math.cos(camYaw);
+        const rightX = Math.cos(camYaw);
+        const rightZ = -Math.sin(camYaw);
+
+        const mx = fwdX * forward + rightX * right;
+        const mz = fwdZ * forward + rightZ * right;
+
+        // Comprobación física de pendiente máxima (evita escalar paredes casi verticales)
+        const testStep = 0.65;
+        const curGround = computeGroundHeight(playerGroup.position.x, playerGroup.position.z);
+        const aheadGround = computeGroundHeight(playerGroup.position.x + mx * testStep, playerGroup.position.z + mz * testStep);
+        const slopeRatio = (aheadGround - curGround) / testStep;
+
+        if (slopeRatio <= 1.35 || isSwimming) {
+          moveEntityWithStrictPhysics(
+            playerGroup.position,
+            mx * speed * dt,
+            mz * speed * dt,
+            playerGroup.position.y,
+            PLAYER_RADIUS,
+            false
+          );
+        }
+
+        playerGroup.rotation.y = Math.atan2(mx, mz);
+      }
+
+      const groundY = computeGroundHeight(playerGroup.position.x, playerGroup.position.z);
+      const activeRes = getActiveReservoirAt(playerGroup.position.x, playerGroup.position.z);
+      const inWater = activeRes && (selectedSeason !== 'winter' || underWinterIce) && groundY < activeRes.waterSurfaceY - 0.8;
+
+      if (inWater) {
+        isSwimming = true;
+        isGrounded = false;
+        playerVy = 0;
+
+        if (keys['KeyQ']) diveOffset -= 6.5 * dt;
+        if (keys['KeyE']) diveOffset += 6.5 * dt;
+
+        const maxSurfaceY = activeRes.waterSurfaceY - 0.85;
+        const desiredSwimY = Math.max(groundY + 0.15, Math.min(maxSurfaceY, maxSurfaceY + diveOffset));
+        diveOffset = desiredSwimY - maxSurfaceY;
+        playerGroup.position.y += (desiredSwimY - playerGroup.position.y) * 0.25;
+
+        // Física de oxígeno bajo el agua: si estás sumergido por debajo de la superficie, consumes aire
+        const depthBelowSurface = activeRes.waterSurfaceY - (playerGroup.position.y + 1.5);
+        if (depthBelowSurface > 0.35) {
+          oxygen = Math.max(0, oxygen - 7.5 * dt);
+          if (oxygen <= 0) {
+            lastOxygenDamageTimer += dt;
+            if (lastOxygenDamageTimer >= 2.2) {
+              lastOxygenDamageTimer = 0;
+              stats.hearts = Math.max(1, stats.hearts - 1);
+              showToast('🫧 ¡Sin oxígeno en el fondo del embalse! Sube con [E] (-1 ❤️)');
+            }
+          }
+        } else {
+          oxygen = Math.min(100, oxygen + 28 * dt);
+          lastOxygenDamageTimer = 0;
+        }
+
+        const swimCycle = Math.sin(time * 7) * 0.85;
+        playerObj.leftArm.rotation.x = -1.3 + swimCycle * 0.5;
+        playerObj.rightArm.rotation.x = -1.3 - swimCycle * 0.5;
+        playerObj.leftLeg.rotation.x = swimCycle * 0.4;
+        playerObj.rightLeg.rotation.x = -swimCycle * 0.4;
+      } else {
+        isSwimming = false;
+        diveOffset = 0;
+        oxygen = Math.min(100, oxygen + 35 * dt);
+        lastOxygenDamageTimer = 0;
+
+        // GRAVEDAD FÍSICA REALISTA (22 m/s²)
+        playerVy -= 22.0 * dt;
+        playerGroup.position.y += playerVy * dt;
+
+        if (playerGroup.position.y <= groundY) {
+          playerGroup.position.y = groundY;
+          playerVy = 0;
+          isGrounded = true;
+        } else {
+          isGrounded = false;
+        }
+
+        if ((forward !== 0 || right !== 0) && isGrounded) {
+          const animFreq = wantsSprint ? 15 : 11;
+          const swing = Math.sin(time * animFreq) * 0.55;
+          playerObj.leftLeg.rotation.x = swing;
+          playerObj.rightLeg.rotation.x = -swing;
+          playerObj.leftArm.rotation.x = -swing * 0.65;
+          playerObj.rightArm.rotation.x = swing * 0.65;
+        } else if (isGrounded) {
+          playerObj.leftLeg.rotation.x = 0;
+          playerObj.rightLeg.rotation.x = 0;
+          playerObj.leftArm.rotation.x = 0;
+          playerObj.rightArm.rotation.x = 0;
+        }
+      }
+      updateHUD();
+    }
+
+    document.getElementById('underwater-tint').classList.toggle('hidden', !isSwimming);
+
+    if (!inLoveForest && portalCooldown <= 0) {
+      const dPortal = Math.hypot(playerGroup.position.x - ENTRY_PORTAL_X, playerGroup.position.z - ENTRY_PORTAL_Z);
+      if (dPortal < 3.4) enterLoveForest();
+    }
+
+    updateDistrict(playerGroup.position.x, playerGroup.position.z, playerGroup.position.y);
+
+    nearDrivableCar = null;
+    if (!drivingCar && !isSitting && !inLoveForest && !isSwimming) {
+      for (const c of cars) {
+        const dy = Math.abs(playerGroup.position.y - c.mesh.position.y);
+        if (dy < 2.2 && Math.hypot(playerGroup.position.x - c.mesh.position.x, playerGroup.position.z - c.mesh.position.z) < 3.6) {
+          nearDrivableCar = c;
+          break;
+        }
+      }
+    }
+
+    nearInteractive = null;
+    if (!drivingCar && !inLoveForest) {
+      const allInter = [...interactives, ...icicleInteractives];
+      for (const inter of allInter) {
+        const dXZ = Math.hypot(playerGroup.position.x - inter.x, playerGroup.position.z - inter.z);
+        if (inter.type === 'ice_hole') {
+          if (dXZ < inter.radius) { nearInteractive = inter; break; }
+        } else {
+          const dy = Math.abs(playerGroup.position.y - (inter.y || 0.15));
+          if (dy < 2.2 && dXZ < inter.radius) { nearInteractive = inter; break; }
+        }
+      }
+    }
+
+    const objPromptEl = document.getElementById('object-prompt');
+    if (drivingCar) {
+      objPromptEl.textContent = '🚗 Bajar del coche [C]';
+      objPromptEl.classList.remove('hidden');
+    } else if (isSitting) {
+      objPromptEl.textContent = '🚶 Levantarse [C]';
+      objPromptEl.classList.remove('hidden');
+    } else if (nearDrivableCar) {
+      objPromptEl.textContent = '🚗 Subir al coche y conducir [C]';
+      objPromptEl.classList.remove('hidden');
+    } else if (nearInteractive) {
+      objPromptEl.textContent = nearInteractive.label;
+      objPromptEl.classList.remove('hidden');
+    } else {
+      objPromptEl.classList.add('hidden');
+    }
+
+    nearTarget = null;
+    let nearest = null;
+    let minDist = Infinity;
+
+    targets.forEach(t => {
+      if (!t.inCar && t !== couplePartner) {
+        t.group.lookAt(playerGroup.position.x, t.group.position.y, playerGroup.position.z);
+      }
+      const d = playerGroup.position.distanceTo(t.group.position);
+      if (!t.conquered) {
+        if (d < minDist) { minDist = d; nearest = t; }
+        if (d < 3.6) nearTarget = t;
+      }
+    });
+
+    const promptEl = document.getElementById('interact-prompt');
+    if (nearTarget && !drivingCar && !isSitting) {
+      document.getElementById('prompt-name').textContent = `${nearTarget.name} [${getRoleLabel(nearTarget.isBot, nearTarget.customTag)}]`;
+      promptEl.classList.remove('hidden');
+    } else {
+      promptEl.classList.add('hidden');
+    }
+
+    if (nearest) {
+      const dx = nearest.group.position.x - playerGroup.position.x;
+      const dz = nearest.group.position.z - playerGroup.position.z;
+      const worldAngle = Math.atan2(dx, dz);
+      const relDeg = ((worldAngle - camYaw + Math.PI) * 180) / Math.PI;
+      document.getElementById('compass-arrow').style.transform = `rotate(${-relDeg}deg)`;
+      document.getElementById('compass-text').textContent = `${nearest.name} [${getRoleLabel(nearest.isBot, nearest.customTag)}] (${Math.round(minDist)}m)`;
+    } else {
+      document.getElementById('compass-text').textContent = 'Explora las montañas, los embalses sumergidos y el Bosque del Amor';
+    }
+
+    collectibles.forEach(item => {
+      if (!item.active) {
+        if (hasMovedSincePickup) item.respawnTimer -= dt;
+        if (item.respawnTimer <= 0 && hasMovedSincePickup) {
+          const nextSpot = findRandomFreeCherrySpot(item.lastPos);
+          item.lastPos = nextSpot;
+          item.mesh.position.set(nextSpot.x, computeGroundHeight(nextSpot.x, nextSpot.z) + 0.9, nextSpot.z);
+          item.active = true;
+          item.mesh.visible = true;
+        }
+        return;
+      }
+
+      item.mesh.rotation.y += dt * 2;
+      if (playerGroup.position.distanceTo(item.mesh.position) < 2.2) {
+        item.active = false;
+        item.mesh.visible = false;
+        item.respawnTimer = CHERRY_LONG_RESPAWN_SEC;
+        lastPickupPos = { x: playerGroup.position.x, z: playerGroup.position.z };
+        hasMovedSincePickup = false;
+        playSfx('pickup');
+
+        if (item.type === 'cherry') {
+          stats.cherries++;
+          stats.love = Math.min(MAX_LOVE, stats.love + 5);
+          showToast('🍒 ¡Cereza recogida! (+5)');
+        } else {
+          stats.roses++;
+          showToast('🌹 ¡Rosa recogida!');
+        }
+        updateHUD();
+        if (stats.love >= MAX_LOVE) endGame(true);
+      }
+    });
+  }
+
+  if (playerGroup) {
+    const insideZone = getActiveInteriorZone(playerGroup.position.x, playerGroup.position.z);
+    const activeDist = insideZone
+      ? Math.min(camDist, insideZone.indoorDist)
+      : (drivingCar ? camDist + 4 : camDist);
+    const activePitch = insideZone ? Math.min(camPitch, insideZone.indoorPitch) : camPitch;
+
+    const targetLook = new THREE.Vector3(
+      playerGroup.position.x,
+      playerGroup.position.y + 1.45,
+      playerGroup.position.z
+    );
+    const offsetX = Math.sin(camYaw) * Math.cos(activePitch) * activeDist;
+    const offsetY = Math.sin(activePitch) * activeDist;
+    const offsetZ = Math.cos(camYaw) * Math.cos(activePitch) * activeDist;
+
+    const minCamY = playerGroup.position.y + 0.65;
+    const desiredPos = new THREE.Vector3(
+      targetLook.x + offsetX,
+      Math.max(minCamY, targetLook.y + offsetY),
+      targetLook.z + offsetZ
+    );
+
+    camera.position.lerp(desiredPos, insideZone ? 0.25 : 0.14);
+    camera.lookAt(targetLook);
+  }
+
+  renderer.render(scene, camera);
+}
+
+// ================= TECLADO =================
+window.addEventListener('keydown', e => {
+  const tag = document.activeElement ? document.activeElement.tagName : '';
+  const isTyping = tag === 'TEXTAREA' || tag === 'INPUT';
+
+  if (isTyping) {
+    if (e.code === 'Escape') document.activeElement.blur();
+    return;
+  }
+
+  keys[e.code] = true;
+  if (e.code === 'Space' && gameState === 'playing') {
+    e.preventDefault();
+    if (isSitting && activeBenchApp === 'roamox') {
+      roamoxJump();
+    } else {
+      triggerInteraction();
+    }
+  }
+  if (e.code === 'KeyJ' && gameState === 'playing') triggerJump();
+  if (e.code === 'KeyC' && gameState === 'playing') triggerObjectAction();
+  if (e.code === 'KeyV' && gameState === 'playing') openExitPortalInForest();
+  if (e.code === 'KeyR' && gameState === 'playing') unstuckPlayer();
+  if (e.code === 'KeyP' && gameState === 'playing') togglePhone();
+  if (e.code === 'KeyT' && gameState === 'playing') advanceTimeOfDay();
+});
+
+window.addEventListener('keyup', e => {
+  keys[e.code] = false;
+});
+</script>
+</body>
+</html>
